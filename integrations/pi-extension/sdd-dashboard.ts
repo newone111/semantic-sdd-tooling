@@ -1,0 +1,222 @@
+/**
+ * sdd-dashboard — zero-token progress widget + footer status for SDD runs.
+ *
+ * SPEC: docs/planning/sdd-progress-dashboard/SPEC.md (A+B combined).
+ * Reads ONLY persisted state files (ledger.json, events.jsonl, dispatch/,
+ * active.execution). No agent calls, no tokens. Degrades gracefully.
+ */
+
+import { watch, type FSWatcher, existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+
+const WIDGET_ID = "sdd-dashboard";
+const DEBOUNCE_MS = 250;
+const POLL_MS = 30_000;
+
+interface Snapshot {
+	runId: string;
+	total: number;
+	counts: Record<string, number>;
+	remediation: Array<{ task: string; attempts: number; failing: string[] }>;
+	lastEvent: { kind: string; at: string } | null;
+	elapsedMins: number | null;
+	active: { pid: number; startedAt: string } | null;
+	dispatch: { pending: number };
+	stale: boolean;
+}
+
+function readSnapshot(stateDir: string, prevStale: boolean): Snapshot | null {
+	const runsDir = join(stateDir, "runs");
+	if (!existsSync(runsDir)) return null;
+	let runs: string[];
+	try {
+		runs = readdirSync(runsDir).sort().reverse();
+	} catch {
+		return null;
+	}
+	if (runs.length === 0) return null;
+	const runId = runs[0];
+	const runDir = join(runsDir, runId);
+
+	const snap: Snapshot = {
+		runId,
+		total: 0,
+		counts: {},
+		remediation: [],
+		lastEvent: null,
+		elapsedMins: null,
+		active: null,
+		dispatch: { pending: 0 },
+		stale: prevStale,
+	};
+
+	try {
+		const ledger = JSON.parse(readFileSync(join(runDir, "ledger.json"), "utf8")) as Record<string, Record<string, unknown>>;
+		snap.total = Object.keys(ledger).length;
+		for (const [tid, entry] of Object.entries(ledger)) {
+			const st = String(entry.state ?? "UNKNOWN");
+			snap.counts[st] = (snap.counts[st] ?? 0) + 1;
+			if (st === "REMEDIATION_REQUIRED") {
+				snap.remediation.push({
+					task: tid,
+					attempts: Number(entry.attempts ?? 0),
+					failing: (entry.failing as string[]) ?? [],
+				});
+			}
+		}
+		snap.stale = false;
+	} catch {
+		snap.stale = true;
+	}
+
+	try {
+		const lines = readFileSync(join(runDir, "events.jsonl"), "utf8").trim().split("\n");
+		if (lines.length > 0 && lines[0] !== "") {
+			const last = JSON.parse(lines[lines.length - 1]) as { kind?: string; at?: string };
+			if (last.kind) {
+				snap.lastEvent = { kind: last.kind, at: last.at ?? "" };
+				if (last.at) {
+					snap.elapsedMins = Math.max(0, Math.floor((Date.now() - new Date(last.at).getTime()) / 60_000));
+				}
+			}
+		}
+	} catch { /* keep null */ }
+
+	try {
+		const ae = JSON.parse(readFileSync(join(stateDir, "active.execution"), "utf8")) as { pid?: number; startedAt?: string };
+		if (ae.pid) snap.active = { pid: ae.pid, startedAt: ae.startedAt ?? "" };
+	} catch { /* none */ }
+
+	try {
+		const dp = join(stateDir, "dispatch");
+		if (existsSync(dp)) {
+			for (const f of readdirSync(dp)) {
+				if (!f.endsWith(".json")) continue;
+				try {
+					const r = JSON.parse(readFileSync(join(dp, f), "utf8")) as { status?: string };
+					if (r.status === "pending") snap.dispatch.pending++;
+				} catch { /* skip */ }
+			}
+		}
+	} catch { /* none */ }
+
+	return snap;
+}
+
+function bar(done: number, total: number, width = 20): string {
+	if (total <= 0) return "";
+	const filled = Math.round((done / total) * width);
+	return "█".repeat(filled) + "░".repeat(width - filled);
+}
+
+function minutesSince(iso: string): number {
+	return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60_000));
+}
+
+function renderWidget(s: Snapshot): string[] {
+	const lines: string[] = [];
+	const shortRun = s.runId.replace(/^sdd-/, "");
+	if (s.active) lines.push(`SDD ${shortRun} · pid ${s.active.pid} · started ${minutesSince(s.active.startedAt)}m ago`);
+	else lines.push(`SDD ${shortRun} · supervisor idle`);
+	const done = s.counts["DONE"] ?? 0;
+	const blocked = s.counts["BLOCKED"] ?? 0;
+	lines.push(`DONE ${bar(done, s.total)}  ${done}/${s.total}${blocked ? `   BLOCKED ${blocked}` : ""}`);
+	if (s.remediation.length > 0) {
+		const r = s.remediation[0];
+		const crit = r.failing.length > 0 ? `, ${r.failing[0]}…` : "";
+		lines.push(`REMEDIATION ${s.remediation.length}: ${r.task} (attempt ${r.attempts}${crit})`);
+	}
+	const unverified = s.counts["UNVERIFIED"] ?? 0;
+	const parts = [];
+	if (unverified) parts.push(`UNVERIFIED ${unverified}`);
+	if (s.lastEvent) parts.push(`last: ${s.lastEvent.kind} (${s.elapsedMins ?? "?"}m ago)`);
+	if (parts.length > 0) lines.push(parts.join(" · "));
+	if (s.dispatch.pending > 0) lines.push(`dispatch queue: ${s.dispatch.pending} pending`);
+	if (s.stale) lines.push("(stale — state unreadable)");
+	return lines.slice(0, 8);
+}
+
+function renderStatus(s: Snapshot): string {
+	const done = s.counts["DONE"] ?? 0;
+	const rem = (s.counts["REMEDIATION_REQUIRED"] ?? 0) + s.dispatch.pending;
+	const idle = s.elapsedMins ?? 0;
+	const staleMark = s.stale ? " (stale)" : "";
+	return `SDD ${done}/${s.total} done · ${rem} REM · ${s.dispatch.pending} dispatch · idle ${idle}m${staleMark}`;
+}
+
+export default function semanticSddDashboard(pi: ExtensionAPI): void {
+	let watchers: FSWatcher[] = [];
+	let pollTimer: ReturnType<typeof setInterval> | null = null;
+	let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+	let lastStale = false;
+	let currentRunDir: string | null = null;
+
+	function teardown(): void {
+		for (const w of watchers.splice(0)) {
+			try { w.close(); } catch { /* already closed */ }
+		}
+		if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+		if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
+		currentRunDir = null;
+	}
+
+	function scheduleRefresh(refresh: () => void): void {
+		if (debounceTimer) clearTimeout(debounceTimer);
+		debounceTimer = setTimeout(refresh, DEBOUNCE_MS);
+	}
+
+	pi.on("session_start", async (_event, ctx) => {
+		teardown();
+		if (!ctx.hasUI) return; // AC4: inert in print/JSON mode
+		const stateDir = process.env.SEMANTIC_SDD_STATE_DIR;
+		if (!stateDir) return; // non-SDD project: dormant
+
+		const refresh = () => {
+			try {
+				const snap = readSnapshot(stateDir, lastStale);
+				lastStale = snap?.stale ?? false;
+				if (!snap) {
+					ctx.ui.setWidget(WIDGET_ID, ["SDD: no active runs"]);
+					ctx.ui.setStatus(WIDGET_ID, "SDD: no runs");
+					return;
+				}
+				ctx.ui.setWidget(WIDGET_ID, renderWidget(snap));
+				ctx.ui.setStatus(WIDGET_ID, renderStatus(snap));
+				// Re-arm run-dir watcher when the latest run changes.
+				const runDir = join(stateDir, "runs", snap.runId);
+				if (currentRunDir !== runDir) {
+					currentRunDir = runDir;
+					try {
+						watchers.push(watch(runDir, { persistent: false }, () => scheduleRefresh(refresh)));
+					} catch { /* poll fallback covers it */ }
+				}
+			} catch { /* rendering never throws (AC6) */ }
+		};
+
+		// Watch state dir + dispatch dir; run dir re-armed on run change.
+		try {
+			watchers.push(watch(stateDir, { persistent: false }, (_e, f) => {
+				if (!f || f === "active.execution" || f === "dispatch") scheduleRefresh(refresh);
+			}));
+		} catch { /* poll fallback */ }
+		try {
+			watchers.push(watch(join(stateDir, "dispatch"), { persistent: false }, () => scheduleRefresh(refresh)));
+		} catch { /* dir may not exist yet */ }
+
+		// 30s poll fallback + elapsed-time ticking.
+		pollTimer = setInterval(refresh, POLL_MS);
+		// Unref so the timers never keep the process alive.
+		pollTimer.unref?.();
+
+		refresh();
+	});
+
+	pi.on("session_end", async (_event, ctx) => {
+		teardown();
+		try {
+			ctx.ui.setWidget(WIDGET_ID, undefined);
+			ctx.ui.setStatus(WIDGET_ID, undefined);
+		} catch { /* UI may be gone */ }
+	});
+}
