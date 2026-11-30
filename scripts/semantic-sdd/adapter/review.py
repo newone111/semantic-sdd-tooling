@@ -16,6 +16,7 @@ import re
 import subprocess
 import sys
 from collections import Counter
+from typing import Any
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -61,7 +62,7 @@ def parse_spec_criteria(spec_path: str) -> list[str]:
     return ids
 
 
-def load_json(path: str) -> object | None:
+def load_json(path: str) -> Any | None:
     try:
         return json.load(open(path, encoding="utf-8"))
     except Exception:
@@ -82,10 +83,10 @@ def review_run(run_dir: str, state_dir: str, spec_path: str, base_sha: str | Non
             "suggestion": suggestion,
         })
 
-    ledger = load_json(os.path.join(run_dir, "ledger.json")) or {}
+    ledger: dict = load_json(os.path.join(run_dir, "ledger.json")) or {}
     # Task DAG may live in the run dir (copied) or next to the SPEC (the
     # normal layout: <spec-dir>/tasks.json / <spec-stem>.tasks.json).
-    tasks = load_json(os.path.join(run_dir, "tasks.json")) or []
+    tasks: list = load_json(os.path.join(run_dir, "tasks.json")) or []
     if not tasks and spec_path:
         d = os.path.dirname(spec_path)
         stem = os.path.splitext(spec_path)[0]
@@ -121,7 +122,7 @@ def review_run(run_dir: str, state_dir: str, spec_path: str, base_sha: str | Non
 
     # ── R1: AC coverage gap ────────────────────────────────────────────────
     spec_ids = parse_spec_criteria(spec_path)
-    manifest = load_json(_find_manifest(spec_path)) or {}
+    manifest: dict = load_json(_find_manifest(spec_path) or "") or {}
     gate_ids = set((manifest.get("gates") or {}).keys())
     task_check_ids: set[str] = set()
     for t in tasks:
