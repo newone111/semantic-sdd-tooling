@@ -246,6 +246,13 @@ cmd_run() {
       || die "MISSING_REQUIRED: --dag requires --spec --manifest --sha --run-id"
     [ -f "$KV_DAG" ] || die "DAG_NOT_FOUND: '$KV_DAG'"
     [ -f "$KV_MANIFEST" ] || die "MANIFEST_NOT_FOUND: '$KV_MANIFEST'"
+    # Persist run arguments for /sdd resume recovery (durable, lives with the run).
+    mkdir -p "$STATE_DIR/runs/$KV_RUNID"
+    python3 - "$spec" "$KV_MANIFEST" "$KV_DAG" "$KV_RUNID" "$KV_SHA" "$STATE_DIR/runs/$KV_RUNID/args.json" <<'JSONEOF'
+import json, sys
+json.dump({'spec': sys.argv[1], 'manifest': sys.argv[2], 'dag': sys.argv[3],
+           'runId': sys.argv[4], 'sha': sys.argv[5]}, open(sys.argv[6], 'w'), indent=2)
+JSONEOF
     python3 "$ADAPTER/dag-runner.py" \
       --spec "$spec" \
       --manifest "$KV_MANIFEST" \
@@ -337,20 +344,24 @@ cmd_resume() {
       return 0
     fi
     # Recover run arguments from the run directory metadata.
+    # Primary source: args.json (written by cmd_run / orchestrateRun).
     local run_dir="$STATE_DIR/runs/$latest_run"
     local run_meta="$run_dir/run.json"
+    if [ -f "$run_dir/args.json" ]; then
+      run_meta="$run_dir/args.json"
+    fi
     if [ ! -f "$run_meta" ]; then
       # Fallback: reconstruct from events.jsonl run_start event.
       local spec manifest dag sha
       eval "$(python3 -c "
-import json, sys
+import json, sys, shlex
 lines = open(sys.argv[1]).read().strip().split(chr(10))
 for line in lines:
     try:
         e = json.loads(line)
         if e.get('kind') == 'run_start':
-            print(f'spec={e.get(\"spec\", \"\")}')
-            print(f'sha={e.get(\"sha\", \"\")}')
+            print('spec=' + shlex.quote(e.get('spec', '')))
+            print('sha=' + shlex.quote(e.get('sha', '')))
             break
     except Exception:
         pass
@@ -376,13 +387,25 @@ for line in lines:
       fi
     else
       eval "$(python3 -c "
-import json, sys
+import json, sys, shlex
 d = json.load(open(sys.argv[1]))
-print(f'spec={d.get(\"spec\", \"\")}')
-print(f'manifest={d.get(\"manifest\", \"\")}')
-print(f'dag={d.get(\"dag\", \"\")}')
-print(f'sha={d.get(\"sha\", \"\")}')
+print('spec=' + shlex.quote(d.get('spec', '')))
+print('manifest=' + shlex.quote(d.get('manifest', '')))
+print('dag=' + shlex.quote(d.get('dag', '')))
+print('sha=' + shlex.quote(d.get('sha', '')))
 " "$run_meta" 2>/dev/null)"
+    fi
+    # Recovered paths may be project-relative (as saved by cmd_run); resolve
+    # them against the project root (state dir parent) before restarting.
+    local project_root="$(dirname "$STATE_DIR")"
+    [ -n "$SEMANTIC_SDD_PROJECT_ROOT" ] && project_root="$SEMANTIC_SDD_PROJECT_ROOT"
+    if [ ! -f "$spec" ]; then spec="$project_root/$spec"; fi
+    if [ ! -f "$manifest" ]; then manifest="$project_root/$manifest"; fi
+    if [ ! -f "$dag" ]; then dag="$project_root/$dag"; fi
+    if [ ! -f "$spec" ] || [ ! -f "$manifest" ] || [ ! -f "$dag" ]; then
+      echo "RESUME: recovered run=$latest_run but resolved artifacts missing:"
+      echo "  spec=$spec manifest=$manifest dag=$dag"
+      return 1
     fi
     echo "RESUME: restarting supervisor for run=$latest_run spec=$spec"
     cmd_run --spec "$spec" --manifest "$manifest" --dag "$dag" --run-id "$latest_run" --sha "$sha" &
