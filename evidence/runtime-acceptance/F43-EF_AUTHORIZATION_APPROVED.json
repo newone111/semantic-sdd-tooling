@@ -1,0 +1,12 @@
+{
+  "authorization_type": "F43-E/F43-F Live Leafi Provider Execution",
+  "approved_at": "2026-11-29T13:33:57Z",
+  "spec_digest": "3bd8504ef314777523a4ed4c07fbb44b18f17e99a2afa730b41776719df73b39",
+  "request_document": "evidence/runtime-acceptance/F43-EF_AUTHORIZATION_REQUEST.md",
+  "request_digest": "ff14c660ca81ef5431461fc81001ec9c22ffa92536bb6d7dd4ba56cb03d1ee6a",
+  "max_spending_usd": 1.0,
+  "scope": "I05/AT18 live Leafi flow execution only",
+  "provider": "OpenAI-compatible (gpt-4o-mini primary)",
+  "baseline_sha": "2dd638f9da988d4091aa0e1f80d1d0615b1d5f7a",
+  "status": "APPROVED"
+}

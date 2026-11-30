@@ -1,0 +1,31 @@
+{
+  "reconciliation_id": "IC11_IC22_OIDC_E2E",
+  "branch": "fix/production-correctness-rcp-01",
+  "commit_at_inspection": "decb150f",
+  "timestamp": "2026-11-13T00:00:00Z",
+  "status": "BLOCKED_ENVIRONMENT",
+  "evidence_path": [
+    "e2e/specs/ic11-lab-rbac-evaluation.spec.ts",
+    "e2e/specs/ic22-evaluation-lab-journey.spec.ts",
+    "e2e/helpers/oidc-session.ts",
+    "evidence/production-correctness-rcp-01/RCP-540/execution-report.md",
+    "evidence/production-correctness-rcp-01/RCP-620/INTEGRATION_PORTFOLIO.md"
+  ],
+  "missing_prereqs": [
+    "B3_KC_ADMIN_USERNAME",
+    "B3_KC_ADMIN_PASSWORD",
+    "B3_KC_MEMBER_USERNAME",
+    "B3_KC_MEMBER_PASSWORD"
+  ],
+  "action_taken": "Read-only evidence reconciliation. Verified IC-11 uses distinct admin/member identities via oidcLogin('admin') and oidcLogin('member'). Verified IC-22 uses admin identity via oidcLogin('admin'). Verified oidc-session.ts supports B3_KC_ADMIN_USERNAME/PASSWORD and B3_KC_MEMBER_USERNAME/PASSWORD with fallback to B3_KC_USERNAME/PASSWORD. Confirmed RCP-540 execution report documents identical blocker. No B3_KC_* env vars present in runtime environment. Runtime verification not executed.",
+  "verification_result": {
+    "ic11_distinct_identities": "CONFIRMED — spec uses oidcLogin(page, 'admin') and oidcLogin(page, 'member') with separate BrowserContext instances",
+    "ic22_admin_identity": "CONFIRMED — spec uses oidcLogin(page, 'admin') only",
+    "oidc_session_multi_role_support": "CONFIRMED — getKcCredentials(role) reads B3_KC_ADMIN_USERNAME/PASSWORD for admin, B3_KC_MEMBER_USERNAME/PASSWORD for member, with B3_KC_USERNAME/PASSWORD fallback",
+    "env_vars_present": false,
+    "runtime_tests_executed": false,
+    "classification": "BLOCKED_ENVIRONMENT — all four credential env vars absent; code-level integration verified consistent per RCP-620 INTEGRATION_PORTFOLIO.md Seam 2"
+  },
+  "no_new_tests_created": true,
+  "no_credentials_requested_in_chat": true
+}

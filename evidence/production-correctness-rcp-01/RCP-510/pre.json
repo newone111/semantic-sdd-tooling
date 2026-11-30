@@ -1,0 +1,13 @@
+{
+  "rcp": "RCP-510",
+  "title": "RAG Service Token Audience and Trust",
+  "timestamp": "2026-11-13T00:00:00Z",
+  "state": "before",
+  "findings": {
+    "aud_validation": "optional — tokens without aud accepted (legacy compat)",
+    "iss_validation": "none — iss claim not checked",
+    "generator_claims": "generateShortLivedToken emits only { id } — no aud, no iss",
+    "risk": "any valid HS256 token signed with JWT_SECRET accepted regardless of audience or issuer"
+  },
+  "files_inspected": ["api/server/routes/rag/internalAuth.js", "packages/api/dist/index.js"]
+}

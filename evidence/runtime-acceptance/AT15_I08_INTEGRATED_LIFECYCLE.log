@@ -1,0 +1,31 @@
+# AT15+I08 Integrated Supervisor Lifecycle — Zero-Consumption Verification
+# Date: 2026-11-29 | Branch: feature/semantic-sdd-integration | SHA: c9e74880fe0fb849a5d31ce9fc4700f83e67a50d
+# Transport: deterministic (SEMANTIC_SDD_TEST_TRANSPORT=deterministic); ZERO provider tokens
+
+## Fixtures (existing repo mechanisms)
+- SPEC: /tmp/sdd-at15-i08-test/test-spec.md (task T1, criteria AC1/AC2)
+- Manifest: /tmp/sdd-at15-i08-test/manifest.json (frozen gates AC1, AC2; executed via adapter/gate-manifest.sh)
+- DAG: /tmp/sdd-at15-i08-test/tasks.json (single T1, PENDING)
+- Verification record: $STATE/tasks/T1/verification.json (verdict EXPLICIT_PASS, assessor=independent-verifier, implementer=test-worker)
+- Run: test-at15-i08-run2, SHA-bound (c9e74880)
+
+## Lifecycle Execution (DISPATCH -> INTERRUPT -> RECOVER -> RESUME -> COMPLETE -> OBLIGATIONS CHECK)
+1. DISPATCH: dag-runner.py --spec ... --run-id test-at15-i08-run2 -> T1 executed gates AC1/AC2 (GATE_PASS: AC1 exit=0)
+2. INTERRUPT: SIGTERM to dag-runner mid-run (phase1 log: run interrupted, no corruption)
+3. RECOVER: sddctl resume with stale active.execution (pid=999999999 dead):
+   STALE_LEASE_RECLAIMED: pid=999999999 task=T1 run=test-at15-i08-run2 (process dead)
+   RESUME: stale lease removed; dispatch may proceed (RESUME_EXIT=0)
+4. RESUME/COMPLETE: dag-runner rerun -> T1 pre-transition guard PASS (verification record valid, assessor != implementer)
+   SDD_RUN_SUMMARY: DONE=1
+   SDD_RUN_RESULT: VERIFIED_COMPLETE
+   FINAL_EXIT=0
+5. OBLIGATIONS: runtime-acceptance INDEX.json present in state dir; mandatory obligations satisfied
+
+## Verdicts
+- AT15 (interrupted worker recovery + continuation): PASS — lease reclaimed AND task resumed to VERIFIED_COMPLETE
+- I08 (supervisor audit): PASS (runtime) — dag-runner executed ledger/obligation audit cycle in-loop:
+  events.jsonl shows state transition, pre_transition validation, run_end counts, obligations_pending check,
+  and final VERIFIED_COMPLETE after INDEX present. Periodic audit is the dag-runner loop itself (by design).
+
+## Zero consumption
+No live inference; no API calls; 0 tokens. Deterministic transport throughout.

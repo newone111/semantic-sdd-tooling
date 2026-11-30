@@ -1,0 +1,23 @@
+Z01-Z08, Z17, Z18 Behavioral Verification Tests — ZERO CONSUMPTION
+========================================================================
+Test Execution Date: 2026-11-30
+Environment: Node.js (ESM)
+Zero Consumption Confirmed: No inference, no API calls, no tokens used.
+
+[PASS] Z01: Providers match auth.json (12 providers)
+[PASS] Z02: ghostcli has 3 models: claude-opus-5-5, claude-sonnet-4-5, claude-haiku-3-5
+[PASS] Z03: Inherits ghostcli/claude-opus-5-5 from Pi settings.json
+[PASS] Z04: Override works: groq/llama-3.3-70b-versatile (source: env:SEMANTIC_SDD_LEAFI_PROVIDER)
+[PASS] Z05: Config persisted and read back correctly
+[PASS] Z06: No credential env var injection in sdd-config.mjs
+[PASS] Z07: SDD config module exports all required functions
+[PASS] Z08: PiModelFactory constructs successfully with config integration
+[PASS] Z17: Config change reflected: google→groq
+[PASS] Z18: All validation errors explicit: provider=true, model=true, field=true
+
+========================================
+RESULTS: 10 PASS, 0 FAIL out of 10 tests
+========================================
+
+VERDICT: PASS
+ZERO CONSUMPTION CONFIRMED: All tests operate on filesystem reads/writes and env var manipulation only.

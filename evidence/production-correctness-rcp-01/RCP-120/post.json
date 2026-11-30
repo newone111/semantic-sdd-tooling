@@ -1,0 +1,22 @@
+{
+  "task": "RCP-120",
+  "spec": "ARISH-RCP-01 v1.3",
+  "branch": "fix/production-correctness-rcp-01",
+  "head": "6f9a5f96",
+  "timestamp": "2026-11-13T00:10:00Z",
+  "collection_status": "success",
+  "tests_collected": 1373,
+  "tests_passed": 1241,
+  "tests_failed": 58,
+  "tests_skipped": 73,
+  "pyproject_coverage_enforcement": true,
+  "coverage_fail_under": 90,
+  "ci_workflow_pattern": "cd memory-engine && python -m pytest (corrected)",
+  "import_root_issues_fixed": true,
+  "changes": [
+    "memory-engine/pyproject.toml: added [tool.coverage.run] and [tool.coverage.report] with fail_under=90",
+    ".github/workflows/memory-engine-tests.yml: corrected pytest invocation to cd + python -m pytest",
+    ".github/workflows/rag-engine.yml: corrected pytest invocation to cd + python -m pytest"
+  ],
+  "notes": "Collection succeeds with 1373 tests. Coverage enforcement now configured in pyproject.toml. CI workflows use robust cd + python -m pytest pattern. 58 pre-existing test failures are outside RCP-120 scope (not import/collection errors). No tests deleted or skipped."
+}

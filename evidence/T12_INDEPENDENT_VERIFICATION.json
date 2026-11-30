@@ -1,0 +1,20 @@
+{
+  "task_id": "T12",
+  "tested_sha": "f371d05ad6ea4a02eb953a007fe3a0718093bd1c",
+  "assessor_identity": "independent-verifier-t12-final",
+  "implementer_identity": "semantic-sdd-implementer",
+  "verdict": "EXPLICIT_PASS",
+  "evidence_digest": "ed456d797d4adf751bac93b5db84e049ebf38cdbb709efc65c2a3388eae3261e",
+  "criteria": {
+    "V-T1-01": "SATISFIED",
+    "V-T1-02": "SATISFIED",
+    "V-T2-01": "SATISFIED",
+    "V-T5-01": "SATISFIED",
+    "V-T8-01": "SATISFIED",
+    "V-T9-01": "SATISFIED",
+    "V-T10-01": "SATISFIED",
+    "V-T11-01": "SATISFIED",
+    "V-T11-02": "SATISFIED",
+    "V-T12-01": "SATISFIED"
+  }
+}

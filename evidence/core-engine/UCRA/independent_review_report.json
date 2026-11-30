@@ -1,0 +1,68 @@
+{
+  "spec_id": "REM-UCRA-v3.0",
+  "task_id": "R-15",
+  "review_type": "independent_automated",
+  "timestamp": "2026-11-05T08:30:02Z",
+  "reviewed_commit": "6897b72506065b3db9c42a0eac34809b094985ae",
+  "overall_status": "PASS",
+  "summary": {
+    "total_checks": 6,
+    "pass": 6,
+    "warn": 0,
+    "fail": 0
+  },
+  "manifest_checks": [
+    {
+      "path": "evidence/core-engine/UCRA/QRG/v2.3/QRG-160/qrel_manifest_signed.json",
+      "exists": true,
+      "valid_json": true,
+      "tested_commit_matches": true,
+      "has_required_fields": true,
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "path": "evidence/core-engine/UCRA/QRG/v2.3/QRG-270/evaluation_results.json",
+      "exists": true,
+      "valid_json": true,
+      "tested_commit_matches": true,
+      "has_required_fields": true,
+      "status": "PASS",
+      "errors": []
+    },
+    {
+      "path": "evidence/core-engine/UCRA/UPF/v2.3/UPF-000/baseline_manifest.json",
+      "exists": true,
+      "valid_json": true,
+      "tested_commit_matches": true,
+      "has_required_fields": true,
+      "status": "PASS",
+      "errors": []
+    }
+  ],
+  "qrel_signature_check": {
+    "status": "PASS",
+    "errors": [],
+    "hash_verified": true
+  },
+  "test_stub_check": {
+    "status": "PASS",
+    "files_found": 24,
+    "files_valid": 24,
+    "errors": []
+  },
+  "script_implementation_check": {
+    "status": "PASS",
+    "files_found": 4,
+    "files_valid": 4,
+    "errors": []
+  },
+  "closure_readiness": {
+    "r10_baseline": true,
+    "r11_qrel_corpus": true,
+    "r12_test_stubs": true,
+    "r13_scripts": true,
+    "r14_rank_fusion": true,
+    "r15_this_review": true
+  }
+}

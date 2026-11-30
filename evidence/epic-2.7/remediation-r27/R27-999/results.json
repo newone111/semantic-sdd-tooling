@@ -1,0 +1,47 @@
+{
+  "todo_id": "R27-999",
+  "title": "Independent read-only closure verification",
+  "status": "PASS",
+  "verdict": "R27_CORRECTIVE_VERIFIED",
+  "observation": "Fresh independent re-run of gate + full community suite at pinned HEAD confirms all prior evidence holds",
+  "verified_at": "2026-10-21T00:35:00Z",
+  "head_sha": "f74a82853d69afaa6a98e0987c30f1506b7534ea",
+  "branch": "feature/spec-2.7-r-remediation",
+  "independent_verification": {
+    "gate_command": "bash contracts/epic-2.7/gate.sh",
+    "gate_verdict": "FINAL VERDICT: PASS",
+    "gate_pass_count": 40,
+    "gate_fail_count": 0,
+    "gate_warn_count": 2,
+    "structural_gate": "PASS",
+    "behavioral_gate": "PASS",
+    "test_command": "npx jest --testPathPatterns='community|r27-' --no-coverage",
+    "test_suites_passed": 21,
+    "test_suites_failed": 0,
+    "tests_passed": 170,
+    "tests_failed": 0,
+    "tests_skipped": 0,
+    "zero_unmapped_requirements": true,
+    "zero_unbound_tests": true,
+    "zero_stale_evidence": true,
+    "zero_unresolved_ccr": true
+  },
+  "cross_domain_checks_verified": [
+    "Revoked session denial via Keycloak revoke_sessions wired in accessRevocation.js (R27-500)",
+    "Channel ID round-trip via distinct UUID from resolveToArishId (R27-231 O-01)",
+    "DM participant privacy via defense-in-depth filtering in listDirectMessages (R27-232)",
+    "Non-cumulative entitlement binding via plan_entitlements with DB-failure deny (R27-105)",
+    "Gate falsifiability via real Jest execution and placeholder rejection (R27-900)"
+  ],
+  "acceptance_criteria_met": [
+    "Independent fresh gate run produces FINAL VERDICT: PASS at same SHA f74a8285",
+    "Independent fresh test run produces 170 passed, 0 failed, 0 skipped",
+    "All structural and behavioral gate checks pass with real counters",
+    "Zero unmapped source requirements, zero unbound tests, zero stale evidence",
+    "Verdict is R27_CORRECTIVE_VERIFIED per v5 spec closure criteria"
+  ],
+  "remaining_known_gaps": [
+    "13 provider method stubs remain per R27-800 reconciliation (deferred per v4 §6)",
+    "B3 integration tests against live Flarum instance not yet executed (requires running Flarum)"
+  ]
+}

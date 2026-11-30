@@ -1,0 +1,23 @@
+{
+  "task": "RCP-130",
+  "branch": "fix/production-correctness-rcp-01",
+  "head": "6f9a5f96",
+  "root_package_json_workspaces": ["api", "client", "packages/*"],
+  "root_package_lock_exists": true,
+  "workflow_issues": {
+    "r5-local-ci.yml": [
+      "cache-dependency-path: api/package-lock.json (subdirectory lockfile does not exist in workspace monorepo)",
+      "working-directory: api + npm ci (breaks workspace hoisting; must run at root)",
+      "cache-dependency-path: client/package-lock.json (same issue)"
+    ],
+    "rag-engine.yml": [
+      "npm ci --prefix api (bypasses workspace root resolution)",
+      "no cache-dependency-path specified (setup-node defaults to root but no cache key alignment)"
+    ],
+    "no-truncation-guard.yml": [
+      "working-directory: api + npm ci (breaks workspace hoisting)",
+      "no cache-dependency-path specified"
+    ]
+  },
+  "baseline_npm_ci": "not_yet_run"
+}

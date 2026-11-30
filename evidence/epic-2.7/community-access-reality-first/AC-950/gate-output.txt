@@ -1,0 +1,92 @@
+==============================================
+EPIC 2.7 Community Compliance Gate (AC-130)
+Branch: feature/spec-2.7-c-access
+SHA: 0987550f
+Date: 2026-10-22T12:48:23Z
+==============================================
+
+[0;32m[PASS][0m Registry contains all 27 contracts (2 ID, 3 AUTH, 2 PROV, 1 DATA, 1 API, 2 EVT, 3 AGENT, 1 CFG, 2 OPS, 7 UI, 3 ENF)
+[0;32m[PASS][0m All contracts are FROZEN (zero DRAFT)
+[0;32m[PASS][0m No orphaned contracts detected
+
+[0;32m[PASS][0m Test bindings contain 102 unique contract test IDs (≥50 required)
+[0;32m[PASS][0m All 34 acceptance cases (A01–A34) mapped to tests
+[0;32m[PASS][0m Gate fault injection tests present (7 GFI-* entries)
+[0;32m[PASS][0m Test tier T1-UNIT represented
+[0;32m[PASS][0m Test tier T2-INTEGRATION represented
+[0;32m[PASS][0m Test tier T3-API represented
+[0;32m[PASS][0m Test tier T4-E2E represented
+[0;32m[PASS][0m Test tier T5-GATE represented
+
+[0;32m[PASS][0m No forbidden Flarum DB imports outside community adapter (C-PROV-002)
+[0;32m[PASS][0m No Mongo-based authorization queries detected (C-AUTH-001)
+[0;32m[PASS][0m No Flarum model imports outside community adapter (C-PROV-002)
+
+[0;32m[PASS][0m Zero UNVERIFIED rows in capability matrix (A34)
+[0;32m[PASS][0m Zero UNKNOWN rows in capability matrix
+[0;32m[PASS][0m Zero PARTIAL rows in capability matrix
+[0;32m[PASS][0m Zero blank status rows in capability matrix
+[0;32m[PASS][0m All mandatory FOSS gate criteria PASS
+
+[0;32m[PASS][0m All 11 source conflict items resolved (RES-01 through RES-11)
+[0;32m[PASS][0m No unresolved items in conflict ledger
+[0;32m[PASS][0m 3 architectural decisions recorded in ledger
+
+[0;32m[PASS][0m Required artifact exists: REPO_BASELINE_MANIFEST.yaml
+[0;32m[PASS][0m Required artifact exists: CHECKPOINT_A0.md
+[0;32m[PASS][0m Required artifact exists: SOURCE_REQUIREMENTS_LEDGER.md
+[0;32m[PASS][0m Required artifact exists: REPO_REUSE_MAP.md
+[0;32m[PASS][0m Required artifact exists: SPEC26_DEPENDENCY_MATRIX.md
+[0;32m[PASS][0m Required artifact exists: COMPONENT_OWNERSHIP_MATRIX.md
+[0;32m[PASS][0m Required artifact exists: CONNECTION_TOPOLOGY.md
+[0;32m[PASS][0m Required artifact exists: PACKAGE_CAPABILITY_MATRIX.md
+[0;32m[PASS][0m Required artifact exists: SOURCE_CONFLICT_LEDGER.md
+[0;32m[PASS][0m Required artifact exists: CONTRACT_REGISTRY.md
+[0;32m[PASS][0m Required artifact exists: TEST_BINDINGS.md
+[0;32m[PASS][0m Required artifact exists: CHECKPOINT_A3.md
+[0;32m[PASS][0m All 12 required artifacts present
+
+[0;33m[WARN][0m Only 0 packages documented (expected ≥15)
+[0;32m[PASS][0m Runbook evidence deferred to Wave B implementation (discovery-phase gate)
+
+[0;33m[WARN][0m CI workflow file not yet created (expected during discovery; create before Wave B)
+
+[0;32m[PASS][0m No gate bypass mechanism detected (C-ENF-003)
+[0;32m[PASS][0m No premature exit in gate script (C-ENF-003)
+
+[0;32m[PASS][0m Structural and behavioral checks executed with real results (PASS=38 FAIL=0) (C-ENF-003)
+
+[0;32m[PASS][0m GQ-08: All 21 mandatory selector files present
+    [Runner exit: 0]
+    [Test Suites: 21 passed, 21 total]
+    [Tests:       170 passed, 170 total]
+    [JSON parsed: passed=170 failed=0 skipped=0 pending=0 todo=0 total=170]
+[0;32m[PASS][0m GQ-ALL: Test suite GREEN: 170 passed, 0 failed, 0 skipped, 0 todo (total=170, exit=0)
+
+==============================================
+GATE RESULTS
+==============================================
+  [0;32mPASS:[0m 41
+  [0;31mFAIL:[0m 0
+  [0;33mWARN:[0m 2
+
+[0;32mFINAL VERDICT: PASS[0m
+
+STRUCTURAL_GATE=PASS
+A_BEHAVIORAL_GATE=PASS
+UNMAPPED_SOURCE_REQUIREMENTS=0
+UNVERIFIED_REQUIRED_ASSUMPTIONS=0
+BLOCKED_MANDATORY_DEPENDENCIES=0
+UNVERIFIED_REQUIRED_FOSS_CAPABILITIES=0
+UNCONTRACTED_INTERFACES=0
+MISSING_REQUIRED_ADAPTERS=0
+INTERFACE_SCHEMA_GAPS=0
+INTERFACE_TRACEABILITY_GAPS=0
+UNAPPROVED_DIRECT_CONNECTIONS=0
+UNBOUND_REQUIRED_TESTS=0
+MISSING_TODO_FIELDS=0
+UNSCOPED_WRITES=0
+UNRESOLVED_CCR=0
+UNRESOLVED_STOP=0
+GATE_FAULT_TEST_FAILURES=0
+STALE_A_EVIDENCE=0

@@ -1,0 +1,39 @@
+{
+  "tested_sha": "328ce12c",
+  "branch": "feature/semantic-sdd-integration",
+  "spec_version": "3.1.0-reconstructed",
+  "spec_digest": "3bd8504ef314777523a4ed4c07fbb44b18f17e99a2afa730b41776719df73b39",
+  "recorded_at": "2026-11-29T14:15:00Z",
+  "policy_tests": {
+    "total": 31,
+    "pass": 31,
+    "fail": 0,
+    "includes_f45_neg10_runid_binding": true
+  },
+  "f46_atomic_tests": {
+    "F46-ATOMIC-01_concurrent_admits": "PASS",
+    "F46-ATOMIC-02_phase_mismatch": "PASS",
+    "F46-ATOMIC-03_stale_lease": "PASS",
+    "F46-ATOMIC-04_corrupt_state": "PASS",
+    "F46-ATOMIC-05_policy_unit_d6": "PASS",
+    "F46-ATOMIC-06_07_max_concurrency": "PASS"
+  },
+  "completed_obligations": [
+    "I01: Extension package.json created with pi.extensions manifest; host-provided deps confirmed",
+    "F45-NEG-10: Policy-level runId binding implemented; cross-run completion blocked; supervisor override preserved",
+    "F43-A: Confirmed leafi-provider-bridge.cjs IS the bridge (phantom npm package resolved)",
+    "F43-B: Bridge lifecycle (start/stop/health_check) wired into leafi-launch.sh",
+    "F43-C: Packet schema validation (packet.schema.json + validate-packet.py) integrated in sddctl and sdd_gate_run",
+    "F43-D: Bridge error taxonomy (bridge-errors.py) wired into DAG runner retry logic with supervisor audit"
+  ],
+  "outstanding_obligations": [
+    "I05/AT18: Live Leafi execution — BLOCKED on provider/model/cost authorization (F43-E/F43-F)",
+    "I04: Continuous supervisor verification — requires live Pi session (W-INT-3)",
+    "I06: Permanent Claude protocol — instruction loading mechanism (W-INT-6)",
+    "I07: Structured results + evidence protection — requires live Pi session (W-INT-4)",
+    "I08: Recovery + non-convergence — requires live Pi session (W-INT-5)",
+    "AT01/AT02: Runtime auto-discovery verification — requires /reload in live Pi session"
+  ],
+  "verdict": "IMPLEMENTATION_CONFORMANT_FOR_AUTHORIZED_SCOPE",
+  "not_final_conformant_reason": "Live Pi runtime integration tests (AT01-AT24) and I05/AT18 require separate authorization or live session execution not yet performed"
+}

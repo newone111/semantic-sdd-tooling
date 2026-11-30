@@ -1,0 +1,270 @@
+{
+  "spec_id": "ARISH-WIR-02",
+  "spec_version": "2.1",
+  "baseline_sha": "c9b5b7cb6146e22c5465e0c0eaf977144b131400",
+  "recorded_utc": "2026-11-12T18:32:00Z",
+  "total_requirements": 24,
+  "requirements": [
+    {
+      "id": "WR-01",
+      "task": "T-110",
+      "title": "Safe query admission",
+      "status": "OPEN",
+      "gate": "G-RET",
+      "ic": ["IC-01"],
+      "source_anchors": ["rag-service/app/routers/query.py"]
+    },
+    {
+      "id": "WR-02",
+      "task": "T-120",
+      "title": "Retriever DTO wiring",
+      "status": "REUSE_VERIFIED_CANDIDATE",
+      "gate": "G-RET",
+      "ic": ["IC-02"],
+      "source_anchors": [
+        "rag-service/app/routers/query.py",
+        "rag-service/app/services/retriever.py"
+      ],
+      "notes": "WIR-001 fix at 308a402c may already satisfy; PRE check required"
+    },
+    {
+      "id": "WR-03",
+      "task": "T-130",
+      "title": "RAG delegation fail-closed",
+      "status": "REUSE_VERIFIED_CANDIDATE",
+      "gate": "G-RET",
+      "ic": ["IC-03"],
+      "source_anchors": ["memory-engine/app/routers/canonical_query.py"],
+      "notes": "WIR-002 fix at 308a402c may already satisfy; PRE check required"
+    },
+    {
+      "id": "WR-04",
+      "task": "T-140",
+      "title": "Generation-pinned embedding cache",
+      "status": "REUSE_VERIFIED_CANDIDATE",
+      "gate": "G-RET,G-SEC",
+      "ic": ["IC-04"],
+      "source_anchors": ["rag-service/app/services/retriever.py"],
+      "notes": "WIR-003 cache key fix at 308a402c may partially satisfy; verify generation+artifact binding"
+    },
+    {
+      "id": "WR-05",
+      "task": "T-150",
+      "title": "Authenticated internal caller and actor",
+      "status": "OPEN",
+      "gate": "G-SEC",
+      "ic": ["IC-05"],
+      "source_anchors": ["api/server/routes/rag/internalAuth.js"]
+    },
+    {
+      "id": "WR-06",
+      "task": "T-160",
+      "title": "Native UCRA slot contract",
+      "status": "OPEN",
+      "gate": "G-RET,G-OPS",
+      "ic": ["IC-06"],
+      "source_anchors": [
+        "docker/ucra/server.py",
+        "rag-service/app/main.py",
+        "rag-service/app/services/ucra.py"
+      ]
+    },
+    {
+      "id": "WR-07",
+      "task": "T-170",
+      "title": "Typed failures and model identity",
+      "status": "OPEN",
+      "gate": "G-RET,G-SEC",
+      "ic": ["IC-07"],
+      "source_anchors": [
+        "rag-service/app/routers/query.py",
+        "memory-engine/app/routers/canonical_query.py"
+      ]
+    },
+    {
+      "id": "WR-08",
+      "task": "T-210",
+      "title": "Evaluation Lab real run driver",
+      "status": "OPEN",
+      "gate": "G-LAB",
+      "ic": ["IC-08"],
+      "source_anchors": ["memory-engine/app/routers/benchmark.py"]
+    },
+    {
+      "id": "WR-09",
+      "task": "T-220",
+      "title": "Lab cancel/resume/review lifecycle",
+      "status": "OPEN",
+      "gate": "G-LAB,G-SEC",
+      "ic": ["IC-09"],
+      "source_anchors": ["memory-engine/app/routers/benchmark.py"]
+    },
+    {
+      "id": "WR-10",
+      "task": "T-230",
+      "title": "Lab summary/metrics/export",
+      "status": "OPEN",
+      "gate": "G-LAB",
+      "ic": ["IC-10"],
+      "source_anchors": ["memory-engine/app/routers/benchmark.py"]
+    },
+    {
+      "id": "WR-11",
+      "task": "T-240",
+      "title": "Lab route and API RBAC consistency",
+      "status": "OPEN",
+      "gate": "G-LAB,G-SEC",
+      "ic": ["IC-11"],
+      "source_anchors": ["client/src/routes/Dashboard.tsx", "api/server/routes/memoryEngine.js"]
+    },
+    {
+      "id": "WR-12",
+      "task": "T-310",
+      "title": "Compaction worker startup/recovery",
+      "status": "OPEN",
+      "gate": "G-WRK",
+      "ic": ["IC-12"],
+      "source_anchors": ["api/server/index.js", "api/server/workers/compactionWorker.js"]
+    },
+    {
+      "id": "WR-13",
+      "task": "T-320",
+      "title": "Archive truthful state & fail-closed fence",
+      "status": "OPEN",
+      "gate": "G-WRK",
+      "ic": ["IC-13"],
+      "source_anchors": ["api/server/workers/compactionWorker.js"]
+    },
+    {
+      "id": "WR-14",
+      "task": "T-410",
+      "title": "Health vs readiness separation",
+      "status": "OPEN",
+      "gate": "G-OPS",
+      "ic": ["IC-14"],
+      "source_anchors": ["rag-service/app/main.py", "docker-compose.yml"]
+    },
+    {
+      "id": "WR-15",
+      "task": "T-420",
+      "title": "Per-generation dimension authority",
+      "status": "OPEN",
+      "gate": "G-OPS,G-RET",
+      "ic": ["IC-15"],
+      "source_anchors": [
+        "memory-engine/app/config.py",
+        "rag-service/app/config.py",
+        "docker-compose.yml"
+      ]
+    },
+    {
+      "id": "WR-16",
+      "task": "T-430",
+      "title": "Redis queue config fail-closed",
+      "status": "OPEN",
+      "gate": "G-OPS,G-WRK",
+      "ic": ["IC-16"],
+      "source_anchors": ["api/server/workers/compactionQueue.js"]
+    },
+    {
+      "id": "WR-17",
+      "task": "T-440",
+      "title": "Keycloak issuer/TLS policy",
+      "status": "BLOCKED_AUTHORITY",
+      "gate": "G-SEC,G-OPS",
+      "ic": ["IC-17"],
+      "source_anchors": ["keycloak/veqtoora-realm.json"],
+      "notes": "Requires separate KEYCLOAK_REALM_WRITE authorization"
+    },
+    {
+      "id": "WR-18",
+      "task": "T-450",
+      "title": "Tracked credential incident",
+      "status": "BLOCKED_AUTHORITY",
+      "gate": "G-SEC",
+      "ic": ["IC-18"],
+      "source_anchors": ["newrelic-infra.yml"],
+      "notes": "Secret rotation requires separate SECRET_ROTATION authorization; source-only audit allowed"
+    },
+    {
+      "id": "WR-19",
+      "task": "T-510",
+      "title": "Fail-closed Epic26 CI gate",
+      "status": "OPEN",
+      "gate": "G-CI",
+      "ic": ["IC-19"],
+      "source_anchors": ["scripts/verify/epic-2.6-compliance-gate.sh"]
+    },
+    {
+      "id": "WR-20",
+      "task": "T-610",
+      "title": "Evidence-driven dead-code cleanup",
+      "status": "OPEN",
+      "gate": "G-CLEAN",
+      "ic": ["IC-20"],
+      "source_anchors": [
+        "rag-service/app/config_orig.py",
+        "dimension_authority.py",
+        "model_capabilities.py"
+      ]
+    },
+    {
+      "id": "WR-21",
+      "task": null,
+      "title": "Excluded scope items (GraphRAG stubs, BOMBOQ, v1.9 residues)",
+      "status": "OUT_OF_SCOPE",
+      "gate": null,
+      "ic": [],
+      "notes": "No binding contract verified; classified FUTURE_SPEC per SPEC §0"
+    },
+    {
+      "id": "WR-22",
+      "task": "T-900",
+      "title": "End-to-end integration checks",
+      "status": "OPEN",
+      "gate": "G-FINAL",
+      "ic": ["IC-22"],
+      "source_anchors": [],
+      "notes": "Depends on all source tasks completing"
+    },
+    {
+      "id": "WR-23",
+      "task": "T-950",
+      "title": "Independent adversarial evidence audit",
+      "status": "OPEN",
+      "gate": "G-FINAL",
+      "ic": ["IC-23"],
+      "source_anchors": [],
+      "notes": "Depends on T-900"
+    },
+    {
+      "id": "WR-24",
+      "task": "T-999",
+      "title": "Final closure & acceptance separation",
+      "status": "OPEN",
+      "gate": "G-FINAL",
+      "ic": ["IC-24"],
+      "source_anchors": [],
+      "notes": "PRODUCTION_READINESS=NOT_VERIFIED until separately authorized"
+    }
+  ],
+  "findings_imported_from": {
+    "merged_audit_report": "MERGED_AUDIT_REPORT.md (52 findings, Muse+Opus)",
+    "prior_wir_findings": "missing_wirings.md, SPEC v1.0 WIR-001..006",
+    "muse_findings": "F-001..F-020 (4 FIXED@308a402c, 16 OPEN)"
+  },
+  "dag_validation": {
+    "cycles": 0,
+    "unrecognized_ids": 0,
+    "dangling_references": 0,
+    "all_wr_mapped": true,
+    "all_tasks_have_wr": true
+  },
+  "summary": {
+    "OPEN": 19,
+    "REUSE_VERIFIED_CANDIDATE": 3,
+    "BLOCKED_AUTHORITY": 2,
+    "OUT_OF_SCOPE": 1,
+    "total": 24
+  }
+}

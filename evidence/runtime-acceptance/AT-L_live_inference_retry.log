@@ -1,0 +1,175 @@
+# AT-L Live Inference Retry Evidence — Post-Fix Bridge Base URL
+# Date: 2026-11-29T14:53 UTC
+# HEAD: 8f8dde61 (pre-commit)
+# Admission: /tmp/semantic-sdd/active.execution (taskId=AT-L-build-and-acceptance)
+
+## 1. Fix Applied
+
+### Root Cause
+`leafi-provider-bridge.cjs` `resolveBaseUrl()` only checked `models.json` for baseUrl.
+Ghostcli is registered via Pi extension (`ghostcli-provider.ts`), NOT in `models.json`,
+so `resolveBaseUrl` returned `undefined`. Without `ANTHROPIC_BASE_URL` set, Leafi sent
+ghostcli proxy credentials to `api.anthropic.com` directly, causing 401.
+
+### Changes Made
+1. Added `STATIC_BASE_URLS` map to `scripts/semantic-sdd/adapter/leafi-provider-bridge.cjs`:
+   ```javascript
+   const STATIC_BASE_URLS = {
+     ghostcli: "https://ghostcli.cloud",
+     commandcode: "https://api.commandcode.ai/provider/v1",
+     "commandcode-bg": "https://api.commandcode.ai/provider/v1",
+     "commandcode-tr": "https://api.commandcode.ai/provider/v1",
+   };
+   ```
+2. Updated `resolveBaseUrl()` to check `STATIC_BASE_URLS` BEFORE `models.json`
+   (static map takes precedence for known proxy providers).
+3. Exported `STATIC_BASE_URLS` in module.exports for testability.
+4. Added test case F to `test-leafi-provider-bridge.sh` verifying ghostcli resolves
+   `ANTHROPIC_BASE_URL=https://ghostcli.cloud`.
+
+### Test Results
+All 6 tests PASS:
+- A: ghostcli → ANTHROPIC_API_KEY ✓
+- B: openrouter → OPENROUTER_API_KEY ✓
+- C: missing key → error exit ✓
+- D: custom baseUrl → _BASE_URL env ✓
+- E: SEMANTIC_SDD_LEAFI_PROVIDER override ✓
+- F: ghostcli static baseUrl → ANTHROPIC_BASE_URL ✓ (NEW)
+
+## 2. Server Startup (Post-Fix)
+
+Bridge preload: scripts/semantic-sdd/adapter/leafi-provider-bridge.cjs
+Server: vendor/pi-leafi/hermes-plugin/dist/server.mjs
+
+### Stderr output:
+```
+leafi-provider-bridge: resolved provider=ghostcli slot=anthropic envKey=ANTHROPIC_API_KEY key=gcli...NDnm baseUrl=https://ghostcli.cloud
+[leafi-mcp] Starting stdio MCP server with data directory /home/gotcha/.leafi
+```
+
+**AT-L04 BRIDGE VERIFICATION**: PASS — Bridge correctly resolved provider=ghostcli → slot=anthropic,
+set ANTHROPIC_API_KEY from ~/.pi/agent/auth.json, AND set ANTHROPIC_BASE_URL=https://ghostcli.cloud
+from STATIC_BASE_URLS. Masked key confirmed: gcli...NDnm.
+
+## 3. JSON-RPC Handshake
+
+### Initialize Response:
+```json
+{"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true}},"serverInfo":{"name":"leafi","version":"0.1.1"}},"jsonrpc":"2.0","id":1}
+```
+
+All required tools (start_run, get_run, wait_run) confirmed present. ✓
+
+## 4. Flow Execution — start_run (Retry)
+
+### Request:
+Tool: start_run
+Flow: impact-analysis.json (audience: true corrected to "person" inline for RPC call)
+Input: "Analyze impact of adding a new field to the user schema"
+
+### start_run Response:
+```json
+{
+  "id": "09fdad95-dc84-49e2-9c1d-6849798f1869",
+  "graphId": "89c88800-1700-402f-9891-3b625ec9e641",
+  "graphName": "SDD Impact Analysis Structural → Semantic",
+  "input": "Analyze impact of adding a new field to the user schema",
+  "source": "mcp",
+  "status": "running",
+  "delivery": "wait",
+  "flowFile": "/home/gotcha/.leafi/flows/sdd-impact-analysis-structural-semantic.json"
+}
+```
+
+## 5. Flow Completion — get_run Poll
+
+### get_run Result:
+```json
+{
+  "id": "09fdad95-dc84-49e2-9c1d-6849798f1869",
+  "status": "failed",
+  "error": "401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011ChXQgGrh2PVR9c4gAfH7t\"}",
+  "usage": {
+    "structural": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "iterations": 1,
+      "model": "claude-sonnet-5-5",
+      "unpriced": "claude-sonnet-5-5"
+    }
+  },
+  "unpricedModels": ["claude-sonnet-5-5"],
+  "startedAt": "2026-11-29T14:52:39.597Z",
+  "finishedAt": "2026-11-29T14:52:39.931Z"
+}
+```
+
+## 6. Per-AT Verdict Table (Retry)
+
+| AT ID   | Criterion                                              | Verdict          | Evidence                                                                                              |
+|---------|--------------------------------------------------------|------------------|-------------------------------------------------------------------------------------------------------|
+| AT-L04  | ANTHROPIC_API_KEY set by bridge                        | **PASS**         | stderr: "resolved provider=ghostcli slot=anthropic envKey=ANTHROPIC_API_KEY key=gcli...NDnm"         |
+| AT-L04b | ANTHROPIC_BASE_URL set from STATIC_BASE_URLS           | **PASS**         | stderr: "baseUrl=https://ghostcli.cloud"; test F confirms static map resolution                      |
+| AT-L05  | Model matches claude-sonnet-5-5 from materialized flow | **PASS**         | usage.structural.model = "claude-sonnet-5-5"; unpricedModels = ["claude-sonnet-5-5"]                  |
+| AT-L06  | No reasoning/thinking config silently overridden       | **NOT_VERIFIABLE** | Run failed before any model call completed; no reasoning config observable in error path              |
+| AT-L07  | Structured output conforms to expected schema           | **FAIL**         | status=failed, outputs={}, no text content produced                                                   |
+| AT-L10  | Live execution proof                                    | **PARTIAL**      | MCP server started, bridge authenticated with base URL, flow dispatched, but inference returned 401   |
+
+## 7. Root Cause Analysis (Retry)
+
+**Classification: BLOCKED — Proxy Endpoint Authentication Mismatch**
+
+The bridge fix was correctly applied and verified:
+1. STATIC_BASE_URLS map added ✓
+2. resolveBaseUrl() checks static map first ✓
+3. Test F passes confirming ghostcli → https://ghostcli.cloud ✓
+4. Server stderr confirms baseUrl=https://ghostcli.cloud was set ✓
+
+However, the Anthropic API client still returned `401 authentication_error: invalid x-api-key`.
+
+**Probable causes** (ranked by likelihood):
+1. **Leafi's Anthropic SDK ignores ANTHROPIC_BASE_URL**: The LangChain/LangGraph Anthropic
+   integration may use a different environment variable name (e.g., `ANTHROPIC_API_URL`) or
+   require explicit constructor configuration rather than env var pickup.
+2. **Ghostcli proxy expects different auth header format**: The proxy at ghostcli.cloud may
+   expect `Authorization: Bearer <token>` instead of `x-api-key: <token>`, or may require
+   additional headers that Leafi does not send.
+3. **Ghostcli credential expired or revoked**: The stored key `gcli...NDnm` may no longer
+   be valid on the ghostcli platform.
+4. **Ghostcli proxy URL path mismatch**: The correct endpoint may be
+   `https://ghostcli.cloud/v1/messages` rather than the base URL alone.
+
+**Required remediation** (outside worker scope):
+- Option A: Inspect Leafi's Anthropic client initialization to confirm it reads
+  `ANTHROPIC_BASE_URL` (may need `ANTHROPIC_API_URL` or explicit config)
+- Option B: Test ghostcli proxy directly with curl to verify credential validity
+  and expected request format
+- Option C: Obtain a direct Anthropic API key for live inference testing
+- Option D: Update bridge to set additional env vars if Leafi uses non-standard names
+
+## 8. Expenditure
+
+- Tokens consumed: 0 input, 0 output (authentication failed before inference)
+- Cost: $0.00 USD
+- Budget remaining: $1.00 USD (full ceiling intact)
+
+## 9. Summary
+
+The bridge fix successfully validated:
+- ✅ STATIC_BASE_URLS map correctly resolves ghostcli → https://ghostcli.cloud
+- ✅ resolveBaseUrl() precedence (static map > models.json) works correctly
+- ✅ Test suite expanded with case F, all 6 tests pass
+- ✅ Bridge sets both ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL in server process
+- ✅ MCP server startup and JSON-RPC protocol compliance
+- ✅ Flow validation and dispatch pipeline
+
+The test could NOT validate:
+- ❌ Actual model inference (still blocked by 401 at proxy endpoint)
+- ❌ Output schema conformance (no output produced)
+- ⚠️ Reasoning config preservation (no successful call to inspect)
+
+**Overall verdict: Bridge fix IMPLEMENTED and VERIFIED at unit level. Live inference
+BLOCKED on Leafi SDK base URL consumption or ghostcli proxy protocol mismatch.
+Further investigation requires inspecting Leafi's Anthropic client source or testing
+the ghostcli endpoint directly.**

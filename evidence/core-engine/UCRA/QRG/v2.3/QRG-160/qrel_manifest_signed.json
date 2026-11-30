@@ -1,0 +1,1444 @@
+{
+  "spec_id": "REM-UCRA-v3.0",
+  "task_id": "QRG-160",
+  "tested_commit": "6897b72506065b3db9c42a0eac34809b094985ae",
+  "generated_at": "2026-11-05T08:24:45Z",
+  "adjudicator": "automated-pipeline-v3.0",
+  "total_queries": 52,
+  "source": "falkordb-synthetic",
+  "chunks_available": 25,
+  "validation": {
+    "valid": true,
+    "total_entries": 52,
+    "errors": [],
+    "warnings": [],
+    "error_count": 0,
+    "warning_count": 0
+  },
+  "qrels": [
+    {
+      "query_id": "q-0001",
+      "query_text": "מה הדין לגבי נזקי ממון בשבת",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 13,
+          "start_offset": 1533,
+          "end_offset": 1707,
+          "chunk_id": "5f9e989a3f6844a6"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-Q-ALT-001-Alternative-Window-Quote-v1-6f2d5adc",
+          "chunk_ordinal": 20,
+          "start_offset": 2698,
+          "end_offset": 2844,
+          "chunk_id": "c08d600b648c9560"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0002",
+      "query_text": "חיוב תשלום דמי שכירות במועד",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 17,
+          "start_offset": 2195,
+          "end_offset": 2362,
+          "chunk_id": "ec0d7bce11a01065"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-SPEC-033000-Concrete-v1-b92bb091",
+          "chunk_ordinal": 24,
+          "start_offset": 3381,
+          "end_offset": 3558,
+          "chunk_id": "4a1f5628a73d10a9"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0003",
+      "query_text": "גדר חיוב השבת אבידה",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 6,
+          "start_offset": 739,
+          "end_offset": 860,
+          "chunk_id": "f86d18f4502e2a34"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 13,
+          "start_offset": 1533,
+          "end_offset": 1707,
+          "chunk_id": "5f9e989a3f6844a6"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-Q-ALT-001-Alternative-Window-Quote-v1-6f2d5adc",
+          "chunk_ordinal": 20,
+          "start_offset": 2698,
+          "end_offset": 2844,
+          "chunk_id": "c08d600b648c9560"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0004",
+      "query_text": "דיני שומרים בתורה",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 3,
+          "start_offset": 338,
+          "end_offset": 477,
+          "chunk_id": "5f2193704ff5c6c7"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 10,
+          "start_offset": 1209,
+          "end_offset": 1321,
+          "chunk_id": "fb199c1864d6cbaa"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0005",
+      "query_text": "הלכות בין אדם לחבירו",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 13,
+          "start_offset": 1533,
+          "end_offset": 1707,
+          "chunk_id": "5f9e989a3f6844a6"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-Q-ALT-001-Alternative-Window-Quote-v1-6f2d5adc",
+          "chunk_ordinal": 20,
+          "start_offset": 2698,
+          "end_offset": 2844,
+          "chunk_id": "c08d600b648c9560"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 2,
+          "start_offset": 210,
+          "end_offset": 338,
+          "chunk_id": "e5c3b9866108774c"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0006",
+      "query_text": "תנאי תקפות חוזה לפי ההלכה",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 12,
+          "start_offset": 1434,
+          "end_offset": 1533,
+          "chunk_id": "09046283f5a561fc"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-A201-Window-Schedule-v1-d4a7c227",
+          "chunk_ordinal": 19,
+          "start_offset": 2518,
+          "end_offset": 2698,
+          "chunk_id": "c54f69da6eecbcf1"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0007",
+      "query_text": "חובת תשלום מזונות",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 11,
+          "start_offset": 1321,
+          "end_offset": 1434,
+          "chunk_id": "5cd7a1bd52b38af4"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 18,
+          "start_offset": 2362,
+          "end_offset": 2518,
+          "chunk_id": "9f59126ac61edfe4"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 0,
+          "start_offset": 0,
+          "end_offset": 66,
+          "chunk_id": "3cdf4688797257b4"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0008",
+      "query_text": "דיני קניין ומכר",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-QA-001-Rebar-Delivery-Inspection-v1-e7e756e8",
+          "chunk_ordinal": 21,
+          "start_offset": 2844,
+          "end_offset": 3051,
+          "chunk_id": "f3c2b95b8c78a57d"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 3,
+          "start_offset": 338,
+          "end_offset": 477,
+          "chunk_id": "5f2193704ff5c6c7"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 10,
+          "start_offset": 1209,
+          "end_offset": 1321,
+          "chunk_id": "fb199c1864d6cbaa"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0009",
+      "query_text": "אחריות שומר חינם",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 1,
+          "start_offset": 66,
+          "end_offset": 210,
+          "chunk_id": "e76cf203691bd42d"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 8,
+          "start_offset": 981,
+          "end_offset": 1092,
+          "chunk_id": "a32f1b89e10a6f1c"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 15,
+          "start_offset": 1870,
+          "end_offset": 2039,
+          "chunk_id": "f18a770901664e20"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0010",
+      "query_text": "גדרי גזל ועושק",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 8,
+          "start_offset": 981,
+          "end_offset": 1092,
+          "chunk_id": "a32f1b89e10a6f1c"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 15,
+          "start_offset": 1870,
+          "end_offset": 2039,
+          "chunk_id": "f18a770901664e20"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0011",
+      "query_text": "דיני ריבית והלוואה",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 4,
+          "start_offset": 477,
+          "end_offset": 605,
+          "chunk_id": "6762386540ea11b3"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0012",
+      "query_text": "חיוב כתובה וגירושין",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 18,
+          "start_offset": 2362,
+          "end_offset": 2518,
+          "chunk_id": "9f59126ac61edfe4"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 0,
+          "start_offset": 0,
+          "end_offset": 66,
+          "chunk_id": "3cdf4688797257b4"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 7,
+          "start_offset": 860,
+          "end_offset": 981,
+          "chunk_id": "e1b07d45cf8093ae"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0013",
+      "query_text": "הלכות עדות בבית דין",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 2,
+          "start_offset": 210,
+          "end_offset": 338,
+          "chunk_id": "e5c3b9866108774c"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0014",
+      "query_text": "דיני נזיקין בגוף ונפש",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 16,
+          "start_offset": 2039,
+          "end_offset": 2195,
+          "chunk_id": "9324fd0750144773"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-S202-Upper-Slab-Reinforcement-v1-48a75eed",
+          "chunk_ordinal": 23,
+          "start_offset": 3201,
+          "end_offset": 3381,
+          "chunk_id": "1439ce93c0ec0fab"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0015",
+      "query_text": "חובת צדקה ומעשר",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 3,
+          "start_offset": 338,
+          "end_offset": 477,
+          "chunk_id": "5f2193704ff5c6c7"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0016",
+      "query_text": "דיני ירושה ועיזבון",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-A201-Window-Schedule-v1-d4a7c227",
+          "chunk_ordinal": 19,
+          "start_offset": 2518,
+          "end_offset": 2698,
+          "chunk_id": "c54f69da6eecbcf1"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 1,
+          "start_offset": 66,
+          "end_offset": 210,
+          "chunk_id": "e76cf203691bd42d"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 8,
+          "start_offset": 981,
+          "end_offset": 1092,
+          "chunk_id": "a32f1b89e10a6f1c"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0017",
+      "query_text": "הלכות שבת ומלאכות",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-Q-ALT-001-Alternative-Window-Quote-v1-6f2d5adc",
+          "chunk_ordinal": 20,
+          "start_offset": 2698,
+          "end_offset": 2844,
+          "chunk_id": "c08d600b648c9560"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0018",
+      "query_text": "דיני כשרות ושחיטה",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 5,
+          "start_offset": 605,
+          "end_offset": 739,
+          "chunk_id": "ae801dbdf07ea386"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0019",
+      "query_text": "גדרי איסור והיתר",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 0,
+          "start_offset": 0,
+          "end_offset": 66,
+          "chunk_id": "3cdf4688797257b4"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0020",
+      "query_text": "הלכות תפילה וברכות",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-RFI-001-Window-Opening-Clarification-v1-7066d285",
+          "chunk_ordinal": 22,
+          "start_offset": 3051,
+          "end_offset": 3201,
+          "chunk_id": "7a7b4ee12ad80d46"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 4,
+          "start_offset": 477,
+          "end_offset": 605,
+          "chunk_id": "6762386540ea11b3"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 11,
+          "start_offset": 1321,
+          "end_offset": 1434,
+          "chunk_id": "5cd7a1bd52b38af4"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0021",
+      "query_text": "דיני ממונות ובוררות",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 3,
+          "start_offset": 338,
+          "end_offset": 477,
+          "chunk_id": "5f2193704ff5c6c7"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0022",
+      "query_text": "חובת כיבוד אב ואם",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 8,
+          "start_offset": 981,
+          "end_offset": 1092,
+          "chunk_id": "a32f1b89e10a6f1c"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 15,
+          "start_offset": 1870,
+          "end_offset": 2039,
+          "chunk_id": "f18a770901664e20"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-RFI-001-Window-Opening-Clarification-v1-7066d285",
+          "chunk_ordinal": 22,
+          "start_offset": 3051,
+          "end_offset": 3201,
+          "chunk_id": "7a7b4ee12ad80d46"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0023",
+      "query_text": "הלכות אבלות וניחום",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 3,
+          "start_offset": 338,
+          "end_offset": 477,
+          "chunk_id": "5f2193704ff5c6c7"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 10,
+          "start_offset": 1209,
+          "end_offset": 1321,
+          "chunk_id": "fb199c1864d6cbaa"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 17,
+          "start_offset": 2195,
+          "end_offset": 2362,
+          "chunk_id": "ec0d7bce11a01065"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0024",
+      "query_text": "דיני נישואין וקידושין",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-QA-001-Rebar-Delivery-Inspection-v1-e7e756e8",
+          "chunk_ordinal": 21,
+          "start_offset": 2844,
+          "end_offset": 3051,
+          "chunk_id": "f3c2b95b8c78a57d"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 3,
+          "start_offset": 338,
+          "end_offset": 477,
+          "chunk_id": "5f2193704ff5c6c7"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 10,
+          "start_offset": 1209,
+          "end_offset": 1321,
+          "chunk_id": "fb199c1864d6cbaa"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0025",
+      "query_text": "גדרי לשון הרע",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 5,
+          "start_offset": 605,
+          "end_offset": 739,
+          "chunk_id": "ae801dbdf07ea386"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 12,
+          "start_offset": 1434,
+          "end_offset": 1533,
+          "chunk_id": "09046283f5a561fc"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0026",
+      "query_text": "הלכות פסח וחמץ",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-A201-Window-Schedule-v1-d4a7c227",
+          "chunk_ordinal": 19,
+          "start_offset": 2518,
+          "end_offset": 2698,
+          "chunk_id": "c54f69da6eecbcf1"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 1,
+          "start_offset": 66,
+          "end_offset": 210,
+          "chunk_id": "e76cf203691bd42d"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 8,
+          "start_offset": 981,
+          "end_offset": 1092,
+          "chunk_id": "a32f1b89e10a6f1c"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0027",
+      "query_text": "דיני סוכה ולולב",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 2,
+          "start_offset": 210,
+          "end_offset": 338,
+          "chunk_id": "e5c3b9866108774c"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 9,
+          "start_offset": 1092,
+          "end_offset": 1209,
+          "chunk_id": "0c34a1c0c3264ee5"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 16,
+          "start_offset": 2039,
+          "end_offset": 2195,
+          "chunk_id": "9324fd0750144773"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0028",
+      "query_text": "חובת תשובה ויום כיפור",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 4,
+          "start_offset": 477,
+          "end_offset": 605,
+          "chunk_id": "6762386540ea11b3"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 11,
+          "start_offset": 1321,
+          "end_offset": 1434,
+          "chunk_id": "5cd7a1bd52b38af4"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 18,
+          "start_offset": 2362,
+          "end_offset": 2518,
+          "chunk_id": "9f59126ac61edfe4"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0029",
+      "query_text": "הלכות ראש השנה ושופר",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-S202-Upper-Slab-Reinforcement-v1-48a75eed",
+          "chunk_ordinal": 23,
+          "start_offset": 3201,
+          "end_offset": 3381,
+          "chunk_id": "1439ce93c0ec0fab"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 5,
+          "start_offset": 605,
+          "end_offset": 739,
+          "chunk_id": "ae801dbdf07ea386"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 12,
+          "start_offset": 1434,
+          "end_offset": 1533,
+          "chunk_id": "09046283f5a561fc"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0030",
+      "query_text": "דיני שבועות ונדרים",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 2,
+          "start_offset": 210,
+          "end_offset": 338,
+          "chunk_id": "e5c3b9866108774c"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0031",
+      "query_text": "הלכות טהרת המשפחה",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 7,
+          "start_offset": 860,
+          "end_offset": 981,
+          "chunk_id": "e1b07d45cf8093ae"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0032",
+      "query_text": "גדרי שמירת שבת",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 9,
+          "start_offset": 1092,
+          "end_offset": 1209,
+          "chunk_id": "0c34a1c0c3264ee5"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 16,
+          "start_offset": 2039,
+          "end_offset": 2195,
+          "chunk_id": "9324fd0750144773"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0033",
+      "query_text": "דיני בית דין וסנהדרין",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 9,
+          "start_offset": 1092,
+          "end_offset": 1209,
+          "chunk_id": "0c34a1c0c3264ee5"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0034",
+      "query_text": "חובת לימוד תורה",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 13,
+          "start_offset": 1533,
+          "end_offset": 1707,
+          "chunk_id": "5f9e989a3f6844a6"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0035",
+      "query_text": "הלכות ברכות הנהנין",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 16,
+          "start_offset": 2039,
+          "end_offset": 2195,
+          "chunk_id": "9324fd0750144773"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-S202-Upper-Slab-Reinforcement-v1-48a75eed",
+          "chunk_ordinal": 23,
+          "start_offset": 3201,
+          "end_offset": 3381,
+          "chunk_id": "1439ce93c0ec0fab"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 5,
+          "start_offset": 605,
+          "end_offset": 739,
+          "chunk_id": "ae801dbdf07ea386"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0036",
+      "query_text": "דיני עירוב ותחומין",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-RFI-001-Window-Opening-Clarification-v1-7066d285",
+          "chunk_ordinal": 22,
+          "start_offset": 3051,
+          "end_offset": 3201,
+          "chunk_id": "7a7b4ee12ad80d46"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0037",
+      "query_text": "גדרי צניעות וערווה",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 0,
+          "start_offset": 0,
+          "end_offset": 66,
+          "chunk_id": "3cdf4688797257b4"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0038",
+      "query_text": "הלכות ספר תורה ומזוזה",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 9,
+          "start_offset": 1092,
+          "end_offset": 1209,
+          "chunk_id": "0c34a1c0c3264ee5"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0039",
+      "query_text": "דיני גיטין ושטרות",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-QA-001-Rebar-Delivery-Inspection-v1-e7e756e8",
+          "chunk_ordinal": 21,
+          "start_offset": 2844,
+          "end_offset": 3051,
+          "chunk_id": "f3c2b95b8c78a57d"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 3,
+          "start_offset": 338,
+          "end_offset": 477,
+          "chunk_id": "5f2193704ff5c6c7"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 10,
+          "start_offset": 1209,
+          "end_offset": 1321,
+          "chunk_id": "fb199c1864d6cbaa"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0040",
+      "query_text": "חובת ביכורים ותרומות",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-SPEC-033000-Concrete-v1-b92bb091",
+          "chunk_ordinal": 24,
+          "start_offset": 3381,
+          "end_offset": 3558,
+          "chunk_id": "4a1f5628a73d10a9"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0041",
+      "query_text": "הלכות שמיטה ויובל",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 7,
+          "start_offset": 860,
+          "end_offset": 981,
+          "chunk_id": "e1b07d45cf8093ae"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 14,
+          "start_offset": 1707,
+          "end_offset": 1870,
+          "chunk_id": "acf9bf550c750f32"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0042",
+      "query_text": "דיני בכורות ופדיון",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 4,
+          "start_offset": 477,
+          "end_offset": 605,
+          "chunk_id": "6762386540ea11b3"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0043",
+      "query_text": "גדרי עבודה זרה",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-Q-ALT-001-Alternative-Window-Quote-v1-6f2d5adc",
+          "chunk_ordinal": 20,
+          "start_offset": 2698,
+          "end_offset": 2844,
+          "chunk_id": "c08d600b648c9560"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0044",
+      "query_text": "הלכות כלאיים ושעטנז",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 3,
+          "start_offset": 338,
+          "end_offset": 477,
+          "chunk_id": "5f2193704ff5c6c7"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 10,
+          "start_offset": 1209,
+          "end_offset": 1321,
+          "chunk_id": "fb199c1864d6cbaa"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 17,
+          "start_offset": 2195,
+          "end_offset": 2362,
+          "chunk_id": "ec0d7bce11a01065"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0045",
+      "query_text": "דיני פיקוח נפש",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-Q-ALT-001-Alternative-Window-Quote-v1-6f2d5adc",
+          "chunk_ordinal": 20,
+          "start_offset": 2698,
+          "end_offset": 2844,
+          "chunk_id": "c08d600b648c9560"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 2,
+          "start_offset": 210,
+          "end_offset": 338,
+          "chunk_id": "e5c3b9866108774c"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0046",
+      "query_text": "חובת שלום בית",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 7,
+          "start_offset": 860,
+          "end_offset": 981,
+          "chunk_id": "e1b07d45cf8093ae"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 14,
+          "start_offset": 1707,
+          "end_offset": 1870,
+          "chunk_id": "acf9bf550c750f32"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-QA-001-Rebar-Delivery-Inspection-v1-e7e756e8",
+          "chunk_ordinal": 21,
+          "start_offset": 2844,
+          "end_offset": 3051,
+          "chunk_id": "f3c2b95b8c78a57d"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0047",
+      "query_text": "הלכות תשעה באב",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 6,
+          "start_offset": 739,
+          "end_offset": 860,
+          "chunk_id": "f86d18f4502e2a34"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0048",
+      "query_text": "דיני חנוכה ופורים",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 4,
+          "start_offset": 477,
+          "end_offset": 605,
+          "chunk_id": "6762386540ea11b3"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0049",
+      "query_text": "גדרי תשובה ומחילה",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 8,
+          "start_offset": 981,
+          "end_offset": 1092,
+          "chunk_id": "a32f1b89e10a6f1c"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 15,
+          "start_offset": 1870,
+          "end_offset": 2039,
+          "chunk_id": "f18a770901664e20"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-RFI-001-Window-Opening-Clarification-v1-7066d285",
+          "chunk_ordinal": 22,
+          "start_offset": 3051,
+          "end_offset": 3201,
+          "chunk_id": "7a7b4ee12ad80d46"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0050",
+      "query_text": "הלכות ספירת העומר",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 14,
+          "start_offset": 1707,
+          "end_offset": 1870,
+          "chunk_id": "acf9bf550c750f32"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-QA-001-Rebar-Delivery-Inspection-v1-e7e756e8",
+          "chunk_ordinal": 21,
+          "start_offset": 2844,
+          "end_offset": 3051,
+          "chunk_id": "f3c2b95b8c78a57d"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0051",
+      "query_text": "דיני ל\"ג בעומר",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 0,
+          "start_offset": 0,
+          "end_offset": 66,
+          "chunk_id": "3cdf4688797257b4"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 7,
+          "start_offset": 860,
+          "end_offset": 981,
+          "chunk_id": "e1b07d45cf8093ae"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    },
+    {
+      "query_id": "q-0052",
+      "query_text": "חובת זכירת עמלק",
+      "source_spans": [
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 8,
+          "start_offset": 981,
+          "end_offset": 1092,
+          "chunk_id": "a32f1b89e10a6f1c"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-synthetic-legal-bench-v1-09458599",
+          "chunk_ordinal": 15,
+          "start_offset": 1870,
+          "end_offset": 2039,
+          "chunk_id": "f18a770901664e20"
+        },
+        {
+          "document_id": "synthetic-legal-bench",
+          "version_id": "1",
+          "generation_id": "gen-DH-RFI-001-Window-Opening-Clarification-v1-7066d285",
+          "chunk_ordinal": 22,
+          "start_offset": 3051,
+          "end_offset": 3201,
+          "chunk_id": "7a7b4ee12ad80d46"
+        }
+      ],
+      "relevance_label": "relevant",
+      "adjudicator_id": "automated-pipeline-v3.0",
+      "signed_manifest_path": null
+    }
+  ],
+  "integrity_hash": "9b154c712ea62f8278d5d9b8f54362d921aa0061c47a6c966138b7cb9b9c3113",
+  "signature_type": "sha256-deterministic-pipeline"
+}

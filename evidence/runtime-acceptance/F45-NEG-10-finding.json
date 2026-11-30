@@ -1,0 +1,14 @@
+{
+  "test_id": "F45-NEG-10",
+  "verdict": "FINDING",
+  "description": "Policy does NOT enforce per-session/run-id binding on verification records. Session B can complete Session A's verified task.",
+  "evidence": "evaluateCompletion returned null for task f45-neg-10 with valid verification from session-a when called without session context",
+  "impact": "AT10 (concurrent session isolation) cannot PASS at policy layer alone; requires supervisor-level enforcement or SPEC remediation",
+  "remediation_options": [
+    "Add runId field to verification.json and validate in evaluateCompletion",
+    "Delegate per-session binding to supervisor audit cycle (AT07)",
+    "Document as accepted limitation under PROFILE_A single-slot serialization"
+  ],
+  "recorded_at": "2026-11-29T13:40:00Z",
+  "tested_sha": "e20a20abd8250e66bc00b3019f75c1fb0ba9f2d9"
+}

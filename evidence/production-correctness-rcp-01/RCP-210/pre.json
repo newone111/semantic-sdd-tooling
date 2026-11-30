@@ -1,0 +1,21 @@
+{
+  "rcp": "RCP-210",
+  "spec": "ARISH-RCP-01 v1.3",
+  "branch": "fix/production-correctness-rcp-01",
+  "timestamp": "2026-11-13T00:00:00Z",
+  "defect": {
+    "description": "Multi-collection truncation and project_id conflation in delegation proxy",
+    "root_cause": [
+      "Proxy forwarded only body.collection_ids[0], dropping all secondary collections",
+      "project_id was set to body.tenant_id, conflating tenant and project identity",
+      "rag-service QueryRequest accepted only singular collection_id, not a list"
+    ],
+    "impact": "Queries with multiple collection_ids returned results from only the first collection; project-scoped graph traversal used wrong scope"
+  },
+  "baseline_tests": {
+    "test_delegation_fail_closed": "5/5 passed",
+    "test_p03c_query_contract": "16/16 passed",
+    "test_retriever_dto": "6/6 passed",
+    "test_query_admission": "4/4 passed"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "spec": "ARISH-RCP-01 v1.3",
+  "task": "RCP-320",
+  "title": "Benchmark Job Consumer Ownership",
+  "implementation": {
+    "enqueue_behavior": "enqueue() persists job as QUEUED; no self-claiming to RUNNING",
+    "claim_mechanism": "claim_job(job_id, worker_id) atomically transitions QUEUED→RUNNING with lease_token",
+    "token_fencing": "complete/fail/update_progress accept optional lease_token; wrong token returns False",
+    "dual_claim_protection": "SQL WHERE guard (status='queued' OR lease expired) ensures only one worker wins",
+    "crash_recovery": "claim_expired() re-claims RUNNING jobs whose lease_expires_at < now()",
+    "cancellation_fencing": "cancel() transitions to CANCELLED; subsequent complete/fail without valid lease fail"
+  },
+  "changed_files": [
+    "memory-engine/app/services/benchmark_job_adapter.py",
+    "memory-engine/app/routers/benchmark.py"
+  ],
+  "new_methods": [
+    "BenchmarkJobAdapter.enqueue() — persist QUEUED without self-claiming",
+    "BenchmarkJobAdapter.claim_job(job_id, worker_id) — explicit worker claim with lease_token",
+    "POST /benchmark/jobs/{job_id}/claim — HTTP endpoint for workers to claim jobs"
+  ],
+  "modified_methods": [
+    "BenchmarkJobAdapter.enqueue_and_claim() — backward compat alias, delegates to enqueue()",
+    "BenchmarkJobAdapter.update_progress() — added lease_token parameter for fencing",
+    "BenchmarkJobAdapter.complete() — added lease_token parameter for fencing",
+    "BenchmarkJobAdapter.fail() — added lease_token parameter for fencing",
+    "POST /benchmark/run — uses enqueue() instead of enqueue_and_claim()",
+    "BenchmarkJobAdapter.claim_expired() — unchanged signature, still recovers stale leases"
+  ],
+  "tests_added": [
+    "test_enqueue_without_worker_stays_queued",
+    "test_enqueue_never_self_claims",
+    "test_claim_job_transitions_to_running",
+    "test_claim_job_returns_none_when_not_claimable",
+    "test_dual_claim_only_one_wins",
+    "test_claim_expired_recovers_stale_job",
+    "test_claim_expired_returns_none_when_no_expired_jobs",
+    "test_cancel_fences_subsequent_complete",
+    "test_lease_token_fencing_on_complete",
+    "test_lease_token_fencing_on_fail",
+    "test_lease_token_fencing_on_update_progress",
+    "test_enqueue_and_claim_backward_compat_returns_queued",
+    "test_idempotent_reuse_returns_existing_state"
+  ],
+  "tests_updated": [
+    "test_enqueue_returns_queued_rcp320 (was test_enqueue_and_claim_success)",
+    "test_post_benchmark_run_returns_202_queued_rcp320 (was test_post_benchmark_run_returns_202_with_job_id)",
+    "test_post_benchmark_run_default_slug — updated assertions"
+  ],
+  "timestamp": "2026-11-13T00:01:00Z"
+}

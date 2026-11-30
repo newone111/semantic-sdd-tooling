@@ -1,0 +1,31 @@
+{
+  "todo_id": "R27-100",
+  "title": "Resolve canonical principal, tenant selection, membership",
+  "status": "PASS",
+  "timestamp": "2026-10-20T00:16:17Z",
+  "defect_fixed": "F-R27-01: principalResolver returned {userId,status} but routes expected tenants[0].tenantId",
+  "fix_summary": "Added resolveTenantMemberships() to identityAdapter.js; resolveIdentity now queries project_twin.tenant_memberships and returns {userId, status, sub, tenants[]} with fail-closed on zero active memberships",
+  "contracts_verified": ["C-ID-001", "C-ID-002", "C-AUTH-001", "C-AUTH-003", "C-INT-232"],
+  "test_file": "api/server/services/__tests__/r27-100.spec.js",
+  "test_results": {
+    "suites_passed": 1,
+    "suites_failed": 0,
+    "tests_passed": 5,
+    "tests_failed": 0,
+    "positive_cases": [
+      "resolves identity with tenants array containing tenantId for route consumption"
+    ],
+    "negative_cases": [
+      "rejects when user has no active tenant membership (fail-closed)",
+      "rejects suspended user even if tenant membership exists",
+      "rejects when sub claim is missing from token payload",
+      "rejects when token payload is entirely absent"
+    ]
+  },
+  "files_changed": ["api/services/community/identityAdapter.js"],
+  "security_negatives_verified": [
+    "N1: wrong-tenant denied (no cross-tenant membership query)",
+    "N2: revoked/suspended denied (principalResolver rejects suspended)",
+    "N7: faults fail closed without leaking internals"
+  ]
+}

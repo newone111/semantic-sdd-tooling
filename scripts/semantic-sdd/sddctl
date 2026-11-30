@@ -1,0 +1,593 @@
+#!/usr/bin/env bash
+# sddctl — unified launcher for semantic-sdd-v3 (T10).
+# Thin dispatcher for the ten operations in SPEC §5. All commands return
+# machine status and exit 0 only on successful requested operation.
+#
+# Usage:
+#   sddctl init     --spec PATH
+#   sddctl doctor   --spec PATH
+#   sddctl status   [--run RUN_ID]
+#   sddctl admit    --spec PATH --phase A|B --task ID --run-id ID
+#   sddctl release  --task ID --run-id ID
+#   sddctl validate --spec PATH --criterion CRIT_ID --manifest PATH --sha SHA
+#   sddctl validate-packet <packet.json> | --stdin
+#   sddctl run      --spec PATH --manifest PATH --criterion CRIT_ID --task ID --sha SHA
+#   sddctl audit    --run RUN_ID --task ID --sha SHA --assessor-record P --evidence LIST
+#   sddctl verify   --run RUN_ID --task ID --sha SHA --assessor-record P --evidence LIST
+#   sddctl rollback --run RUN_ID --approval APPROVAL_ID --task ID
+#
+# Environment:
+#   SEMANTIC_SDD_STATE_DIR — owned state root (default /tmp/semantic-sdd)
+
+set -euo pipefail
+
+STATE_DIR="${SEMANTIC_SDD_STATE_DIR:-/tmp/semantic-sdd}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ADAPTER="$SCRIPT_DIR/adapter"
+
+die() { echo "ERROR: $1" >&2; exit 1; }
+
+spec_arg() {
+  local spec=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --spec) spec="$2"; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+  [ -n "$spec" ] || die "MISSING_REQUIRED: --spec PATH"
+  [ -f "$spec" ] || die "SPEC_NOT_FOUND: '$spec'"
+  printf '%s' "$(cd "$(dirname "$spec")" && pwd)/$(basename "$spec")"
+}
+
+parse_kv() {
+  # sets KV_* variables for known flags
+  KV_MANIFEST=""; KV_CRITERION=""; KV_SHA=""; KV_TASK=""; KV_RUN=""; KV_ASSESSOR=""; KV_EVIDENCE=""; KV_PHASE=""; KV_RUNID=""; KV_APPROVAL=""; KV_SPEC=""; KV_DAG=""; KV_MAXATTEMPTS=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --manifest) KV_MANIFEST="$2"; shift 2 ;;
+      --dag) KV_DAG="$2"; shift 2 ;;
+      --max-attempts) KV_MAXATTEMPTS="$2"; shift 2 ;;
+      --criterion) KV_CRITERION="$2"; shift 2 ;;
+      --sha) KV_SHA="$2"; shift 2 ;;
+      --task) KV_TASK="$2"; shift 2 ;;
+      --run) KV_RUN="$2"; shift 2 ;;
+      --run-id) KV_RUNID="$2"; shift 2 ;;
+      --assessor-record) KV_ASSESSOR="$2"; shift 2 ;;
+      --evidence) KV_EVIDENCE="$2"; shift 2 ;;
+      --phase) KV_PHASE="$2"; shift 2 ;;
+      --approval) KV_APPROVAL="$2"; shift 2 ;;
+      --spec) KV_SPEC="$2"; shift 2 ;;
+      *) die "UNKNOWN_ARG: $1" ;;
+    esac
+  done
+}
+
+# Idempotent init of owned resources only; snapshot exact state; no duplicate
+# scheduler. Configuration drift (changed SPEC digest) is reported, never
+# silently overwritten.
+cmd_init() {
+  local spec; spec=$(spec_arg "$@")
+  local digest; digest=$(sha256sum "$spec" | cut -d' ' -f1)
+  mkdir -p "$STATE_DIR/evidence" "$STATE_DIR/runs"
+  local digest_file="$STATE_DIR/approved-spec.digest"
+  if [ -f "$digest_file" ]; then
+    local existing; existing=$(cat "$digest_file")
+    if [ "$existing" != "$digest" ]; then
+      die "CONFIGURATION_DRIFT: approved digest $existing != presented $digest"
+    fi
+    echo "STATUS: already initialized (idempotent)"
+  else
+    printf '%s\n' "$digest" > "$digest_file"
+    echo "STATUS: initialized"
+  fi
+  echo "STATE_DIR: $STATE_DIR"
+  echo "SPEC_DIGEST: $digest"
+}
+
+# Read-only checks: source, scope, state, caps, scripts present.
+cmd_doctor() {
+  # Installation health check. --spec is optional: when provided, SPEC-specific
+  # diagnostics (sha256) run; without it, general installation health is checked.
+  local spec=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --spec) spec="$2"; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+  local rc=0
+  if [ -n "$spec" ]; then
+    [ -f "$spec" ] || { echo "SPEC_NOT_FOUND: '$spec'"; exit 1; }
+    echo "SPEC: $spec"
+    sha256sum "$spec" >/dev/null 2>&1 || { echo "CHECK sha256: FAIL"; rc=1; }
+  else
+    echo "SPEC: (none — installation health check only)"
+  fi
+  [ -f "$STATE_DIR/approved-spec.digest" ] && echo "CHECK approval digest: OK" \
+    || { echo "CHECK approval digest: NOT_INITIALIZED (advisory - sddctl init activates enforcement)"; }
+  for f in gate-executor.sh evidence-binder.sh phase-guard.sh; do
+    [ -f "$SCRIPT_DIR/$f" ] && echo "CHECK $f: OK" || { echo "CHECK $f: MISSING"; rc=1; }
+  done
+  for f in adapter/admission-gate.sh adapter/leafi-launch.sh adapter/verification-guard.sh adapter/gate-manifest.sh; do
+    [ -f "$SCRIPT_DIR/$f" ] && echo "CHECK $f: OK" || { echo "CHECK $f: MISSING"; rc=1; }
+  done
+  if bash "$ADAPTER/leafi-launch.sh" --check >/dev/null 2>&1; then
+    echo "CHECK leafi server: OK"
+  else
+    echo "CHECK leafi server: UNAVAILABLE"; rc=1
+  fi
+  [ "$rc" -eq 0 ] && echo "DOCTOR: OK" || { echo "DOCTOR: FAIL"; exit 1; }
+}
+
+cmd_status() {
+  echo "state-dir: $STATE_DIR"
+  bash "$ADAPTER/admission-gate.sh" status
+
+  # P0 §5: task-level progress from the latest run's ledger.
+  local latest_run=""
+  if [ -d "$STATE_DIR/runs" ]; then
+    latest_run=$(ls -1t "$STATE_DIR/runs" 2>/dev/null | head -1)
+  fi
+
+  if [ -z "$latest_run" ]; then
+    echo "runs: (none)"
+    echo "evidence files: $(ls -1 "$STATE_DIR/evidence" 2>/dev/null | wc -l)"
+    return 0
+  fi
+
+  echo "run: $latest_run"
+  local ledger="$STATE_DIR/runs/$latest_run/ledger.json"
+  local events="$STATE_DIR/runs/$latest_run/events.jsonl"
+
+  if [ ! -f "$ledger" ]; then
+    echo "  (no ledger found)"
+    return 0
+  fi
+
+  # Task state counts + active workers + failure summary via Python.
+  python3 -c "
+import json, sys, os
+from pathlib import Path
+from datetime import datetime, timezone
+
+ledger_path = sys.argv[1]
+events_path = sys.argv[2]
+dispatch_dir = sys.argv[3]
+active_exec = sys.argv[4]
+
+try:
+    ledger = json.load(open(ledger_path))
+except Exception as e:
+    print(f'  LEDGER_ERROR: {e}')
+    sys.exit(0)
+
+# State counts
+from collections import Counter
+counts = Counter(v.get('state', 'UNKNOWN') for v in ledger.values())
+total = len(ledger)
+print(f'tasks: {total} total')
+for state in ['DONE', 'REMEDIATION_REQUIRED', 'UNVERIFIED', 'BLOCKED', 'FAILED_NONCONVERGENT']:
+    c = counts.get(state, 0)
+    if c > 0:
+        print(f'  {state}: {c}')
+
+# Active supervisor
+if os.path.isfile(active_exec):
+    try:
+        ae = json.load(open(active_exec))
+        pid = ae.get('pid', '?')
+        started = ae.get('startedAt', '?')
+        print(f'active: pid={pid} started={started}')
+    except Exception:
+        print('active: (corrupt active.execution)')
+else:
+    print('active: none')
+
+# Dispatch queue
+dp = Path(dispatch_dir)
+pending = 0
+if dp.exists():
+    for f in dp.glob('*.json'):
+        try:
+            r = json.load(open(f))
+            if r.get('status') == 'pending':
+                pending += 1
+        except Exception:
+            pass
+print(f'dispatch_pending: {pending}')
+
+# Last event + elapsed
+if os.path.isfile(events_path):
+    lines = open(events_path).read().strip().split(chr(10))
+    if lines:
+        try:
+            last = json.loads(lines[-1])
+            at = last.get('at', '')
+            kind = last.get('kind', '')
+            print(f'last_event: {kind} at {at}')
+            if at:
+                evt_time = datetime.fromisoformat(at.replace('Z', '+00:00'))
+                elapsed = datetime.now(timezone.utc) - evt_time
+                mins = int(elapsed.total_seconds() / 60)
+                print(f'elapsed_since_last: {mins}m')
+        except Exception:
+            pass
+
+# Top failure reasons from REMEDIATION_REQUIRED tasks
+failing = []
+for tid, entry in ledger.items():
+    if entry.get('state') == 'REMEDIATION_REQUIRED':
+        fc = entry.get('failing', [])
+        att = entry.get('attempts', 0)
+        failing.append((tid, fc, att))
+if failing:
+    print('remediation_required:')
+    for tid, fc, att in sorted(failing)[:5]:
+        crits = ', '.join(fc[:3])
+        print(f'  {tid}: attempt={att} failing=[{crits}]')
+" "$ledger" "$events" "$STATE_DIR/dispatch" "$STATE_DIR/active.execution"
+
+  echo "evidence files: $(ls -1 "$STATE_DIR/evidence" 2>/dev/null | wc -l)"
+}
+
+# executeGate path: admission gate + frozen manifest execution in one shot.
+# With --dag this delegates to the continuous DAG engine (I04 / AT10–AT13), which
+# persists outcomes, recalculates eligibility, re-verifies remediated tasks and
+# keeps dispatching until no authorized eligible work remains.
+cmd_run() {
+  parse_kv "$@"
+  local spec="${KV_SPEC:-}"
+  [ -n "$spec" ] || die "MISSING_REQUIRED: --spec PATH"
+  [ -f "$spec" ] || die "SPEC_NOT_FOUND: '$spec'"
+
+  if [ -n "$KV_DAG" ]; then
+    [ -n "$KV_MANIFEST" ] && [ -n "$KV_SHA" ] && [ -n "$KV_RUNID" ] \
+      || die "MISSING_REQUIRED: --dag requires --spec --manifest --sha --run-id"
+    [ -f "$KV_DAG" ] || die "DAG_NOT_FOUND: '$KV_DAG'"
+    [ -f "$KV_MANIFEST" ] || die "MANIFEST_NOT_FOUND: '$KV_MANIFEST'"
+    python3 "$ADAPTER/dag-runner.py" \
+      --spec "$spec" \
+      --manifest "$KV_MANIFEST" \
+      --dag "$KV_DAG" \
+      --run-id "$KV_RUNID" \
+      --sha "$KV_SHA" \
+      --sdd-root "$SCRIPT_DIR" \
+      ${KV_MAXATTEMPTS:+--max-attempts "$KV_MAXATTEMPTS"}
+    return $?
+  fi
+
+  [ -n "$KV_MANIFEST" ] && [ -n "$KV_CRITERION" ] && [ -n "$KV_SHA" ] && [ -n "$KV_TASK" ] && [ -n "$KV_RUNID" ] \
+    || die "MISSING_REQUIRED: --spec --manifest --criterion --sha --task --run-id"
+  local digest; digest=$(sha256sum "$spec" | cut -d' ' -f1)
+  # Admission gate first (preventive dispatch control, F46).
+  bash "$ADAPTER/admission-gate.sh" admit --phase A --approval-digest "$digest" --task "$KV_TASK" --run-id "$KV_RUNID"
+  # Frozen manifest execution (no arbitrary shell, T8).
+  local rc=0
+  bash "$ADAPTER/gate-manifest.sh" execute --manifest "$KV_MANIFEST" --criterion "$KV_CRITERION" --sha "$KV_SHA" || rc=$?
+  # Release the slot on completion.
+  bash "$ADAPTER/admission-gate.sh" release --task "$KV_TASK" --run-id "$KV_RUNID" >/dev/null 2>&1 || true
+  return "$rc"
+}
+
+# validate-packet = F43-C: offline/static schema validation of Leafi flow packets.
+# Provider-independent; uses only Python stdlib (no npm dependency).
+cmd_validate_packet() {
+  local input="${1:-}"
+  if [ -z "$input" ]; then
+    die "Usage: sddctl validate-packet <packet.json> | --stdin"
+  fi
+  python3 "$ADAPTER/validate-packet.py" "$input"
+}
+
+# validate = document-stage gate: frozen baseline + manifest execution.
+cmd_validate() {
+  parse_kv "$@"
+  local spec="${KV_SPEC:-}"
+  [ -n "$spec" ] || die "MISSING_REQUIRED: --spec PATH"
+  [ -f "$spec" ] || die "SPEC_NOT_FOUND: '$spec'"
+  local digest; digest=$(sha256sum "$spec" | cut -d' ' -f1)
+  echo "$digest" | grep -qE '^[0-9a-f]{64}$' || die "SHA_MISMATCH"
+  bash "$ADAPTER/gate-manifest.sh" execute --manifest "$KV_MANIFEST" --criterion "$KV_CRITERION" --sha "$KV_SHA"
+}
+
+# audit/verify = independent verification guard (F45). audit is advisory;
+# verify is the mandatory gate that must pass before any DONE.
+cmd_audit() {
+  parse_kv "$@"
+  [ -n "$KV_ASSESSOR" ] && [ -n "$KV_EVIDENCE" ] && [ -n "$KV_SHA" ] && [ -n "$KV_TASK" ] \
+    || die "MISSING_REQUIRED: --task --sha --assessor-record --evidence"
+  echo "AUDIT (advisory):"
+  bash "$ADAPTER/verification-guard.sh" evaluate --task "$KV_TASK" --sha "$KV_SHA" \
+    --assessor-record "$KV_ASSESSOR" --evidence "$KV_EVIDENCE" || true
+}
+
+cmd_verify() {
+  parse_kv "$@"
+  [ -n "$KV_ASSESSOR" ] && [ -n "$KV_EVIDENCE" ] && [ -n "$KV_SHA" ] && [ -n "$KV_TASK" ] \
+    || die "MISSING_REQUIRED: --task --sha --assessor-record --evidence"
+  bash "$ADAPTER/verification-guard.sh" evaluate --task "$KV_TASK" --sha "$KV_SHA" \
+    --assessor-record "$KV_ASSESSOR" --evidence "$KV_EVIDENCE"
+}
+
+# ── I08: Crash recovery, stale lease reclamation, corrupt state detection ───
+# resume: supervisor startup / post-compaction entry point. Validates the
+# active.execution record, reclaims stale leases (dead PID), detects corrupt
+# state (malformed JSON or missing required fields), and checks for worker
+# timeout (alive but >2x expected duration → DUPLICATE_OWNER).
+#
+# Exit codes:
+#   0 — state is clean or was successfully reclaimed; dispatch may proceed.
+#   1 — PHASE_STATE_UNVERIFIED (corrupt) or DUPLICATE_OWNER; manual action needed.
+
+cmd_resume() {
+  local active_file="$STATE_DIR/active.execution"
+  local expected_duration="${EXPECTED_TASK_DURATION:-3600}"  # seconds; override via env
+
+  # P0 §6: No active execution → auto-restart the latest run's supervisor
+  # instead of silently returning. This fixes the defect where /sdd resume
+  # reported "clean" but never restarted execution.
+  if [ ! -s "$active_file" ]; then
+    local latest_run=""
+    if [ -d "$STATE_DIR/runs" ]; then
+      latest_run=$(ls -1t "$STATE_DIR/runs" 2>/dev/null | head -1)
+    fi
+    if [ -z "$latest_run" ]; then
+      echo "RESUME: no active execution and no runs found (nothing to resume)"
+      return 0
+    fi
+    # Recover run arguments from the run directory metadata.
+    local run_dir="$STATE_DIR/runs/$latest_run"
+    local run_meta="$run_dir/run.json"
+    if [ ! -f "$run_meta" ]; then
+      # Fallback: reconstruct from events.jsonl run_start event.
+      local spec manifest dag sha
+      eval "$(python3 -c "
+import json, sys
+lines = open(sys.argv[1]).read().strip().split(chr(10))
+for line in lines:
+    try:
+        e = json.loads(line)
+        if e.get('kind') == 'run_start':
+            print(f'spec={e.get(\"spec\", \"\")}')
+            print(f'sha={e.get(\"sha\", \"\")}')
+            break
+    except Exception:
+        pass
+" "$run_dir/events.jsonl" 2>/dev/null)"
+      if [ -z "$spec" ] || [ -z "$sha" ]; then
+        echo "RESUME: no active execution; latest run $latest_run has no recoverable arguments"
+        echo "RECOVERY_ACTION: use /sdd run <spec-path> to start a new run"
+        return 1
+      fi
+      # Derive manifest/dag from spec path (same convention as orchestrateRun).
+      local spec_dir spec_stem
+      spec_dir=$(dirname "$spec")
+      spec_stem=$(echo "$spec" | sed 's/\.[^.]*$//')
+      for candidate in "$spec_dir/manifest.json" "${spec_stem}.manifest.json"; do
+        [ -f "$candidate" ] && manifest="$candidate" && break
+      done
+      for candidate in "$spec_dir/tasks.json" "${spec_stem}.tasks.json"; do
+        [ -f "$candidate" ] && dag="$candidate" && break
+      done
+      if [ -z "$manifest" ] || [ -z "$dag" ]; then
+        echo "RESUME: recovered spec=$spec sha=$sha but manifest/tasks.json not found"
+        return 1
+      fi
+    else
+      eval "$(python3 -c "
+import json, sys
+d = json.load(open(sys.argv[1]))
+print(f'spec={d.get(\"spec\", \"\")}')
+print(f'manifest={d.get(\"manifest\", \"\")}')
+print(f'dag={d.get(\"dag\", \"\")}')
+print(f'sha={d.get(\"sha\", \"\")}')
+" "$run_meta" 2>/dev/null)"
+    fi
+    echo "RESUME: restarting supervisor for run=$latest_run spec=$spec"
+    cmd_run --spec "$spec" --manifest "$manifest" --dag "$dag" --run-id "$latest_run" --sha "$sha" &
+    local new_pid=$!
+    echo "RESUME: supervisor restarted pid=$new_pid run=$latest_run"
+    return 0
+  fi
+
+  # ── Corrupt state detection (§5.1.3 req 5) ──────────────────────────────
+  # Validate JSON structure and required fields before any processing.
+  local content
+  content=$(cat "$active_file")
+  local pid="" task_id="" run_id="" admitted_at=""
+  if ! python3 -c "
+import json, sys
+try:
+    d = json.loads(sys.argv[1])
+except json.JSONDecodeError as e:
+    print(f'CORRUPT_JSON: {e}', file=sys.stderr)
+    sys.exit(1)
+required = ['runId', 'taskId', 'phase', 'pid', 'approvalDigest', 'admittedAt']
+missing = [f for f in required if f not in d]
+if missing:
+    print(f'MISSING_FIELDS: {\",\".join(missing)}', file=sys.stderr)
+    sys.exit(1)
+print(d['pid'])
+print(d['taskId'])
+print(d['runId'])
+print(d.get('admittedAt', ''))
+" "$content" 2>&1; then
+    echo "PHASE_STATE_UNVERIFIED: corrupt active.execution — manual reconciliation required" >&2
+    echo "RECOVERY_ACTION: inspect and remove $active_file after manual review" >&2
+    return 1
+  fi
+
+  # Parse validated fields from the python output above (re-run cleanly).
+  eval "$(python3 -c "
+import json, sys
+d = json.loads(sys.argv[1])
+print(f'pid={d[\"pid\"]}')
+print(f'task_id={d[\"taskId\"]}')
+print(f'run_id={d[\"runId\"]}')
+print(f'admitted_at={d.get(\"admittedAt\", \"\")}')
+" "$content")"
+
+  # ── Stale lease detection (§5.1.3 req 1) ───────────────────────────────
+  # kill -0 <pid> succeeds if process exists; failure means dead/stale.
+  if ! kill -0 "$pid" 2>/dev/null; then
+    echo "STALE_LEASE_RECLAIMED: pid=$pid task=$task_id run=$run_id (process dead)"
+    rm -f "$active_file"
+    echo "RESUME: stale lease removed; dispatch may proceed"
+    return 0
+  fi
+
+  # ── Worker replacement timeout (§5.1.3 req 3) ──────────────────────────
+  # If PID is alive but admitted longer than 2× expected duration, escalate.
+  if [ -n "$admitted_at" ]; then
+    local admitted_epoch now_epoch elapsed threshold
+    admitted_epoch=$(date -d "$admitted_at" +%s 2>/dev/null || date -j -f "%Y-%m-%dT%H:%M:%SZ" "$admitted_at" +%s 2>/dev/null || echo 0)
+    now_epoch=$(date +%s)
+    if [ "$admitted_epoch" -gt 0 ] 2>/dev/null; then
+      elapsed=$(( now_epoch - admitted_epoch ))
+      threshold=$(( expected_duration * 2 ))
+      if [ "$elapsed" -gt "$threshold" ]; then
+        echo "DUPLICATE_OWNER: pid=$pid task=$task_id elapsed=${elapsed}s threshold=${threshold}s" >&2
+        echo "RECOVERY_ACTION: investigate worker $pid; resolve before new dispatch" >&2
+        return 1
+      fi
+    fi
+  fi
+
+  echo "RESUME: active execution valid (pid=$pid task=$task_id run=$run_id)"
+  return 0
+}
+
+# Rollback: only exact owned items with explicit approval ID; preserve evidence
+# and preexisting content; no deletion by directory glob.
+cmd_rollback() {
+  parse_kv "$@"
+  [ -n "$KV_RUN" ] && [ -n "$KV_APPROVAL" ] && [ -n "$KV_TASK" ] \
+    || die "MISSING_REQUIRED: --run --approval APPROVAL_ID --task"
+  local run_dir="$STATE_DIR/runs/$KV_RUN"
+  [ -d "$run_dir" ] || die "RUN_NOT_FOUND: '$KV_RUN'"
+  grep -q "$KV_APPROVAL" "$run_dir/approval.id" 2>/dev/null \
+    || die "ROLLBACK_SCOPE_MISMATCH: approval '$KV_APPROVAL' not bound to run '$KV_RUN'"
+  # Owned compensation: clear only the exact admitted execution record if it
+  # belongs to this task; never touch evidence or other runs.
+  bash "$ADAPTER/admission-gate.sh" release --task "$KV_TASK" --run-id "${KV_RUNID:-$KV_RUN}" >/dev/null 2>&1 || true
+  echo "ROLLED_BACK: run=$KV_RUN task=$KV_TASK (evidence preserved)"
+}
+
+
+# ── providers: runtime provider binding (no hardcoded provider/model) ───────
+# Leafi hardcodes 4 provider ids with fixed base URLs. Every Pi provider is
+# OpenAI- or Anthropic-compatible, so we bind any endpoint into Leafi's slot at
+# launch time via adapter/leafi-provider-bridge.cjs. Nothing is assumed here:
+# the operator supplies slot, base URL and model; the key is read from a named
+# environment variable and never written to state.
+provider_file() { printf '%s/leafi-provider.json' "$STATE_DIR"; }
+
+cmd_providers() {
+  local action="${1:-show}"; shift || true
+  local slot="" base="" model="" keyenv="" label=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --slot) slot="$2"; shift 2 ;;
+      --base-url) base="$2"; shift 2 ;;
+      --model) model="$2"; shift 2 ;;
+      --api-key-env) keyenv="$2"; shift 2 ;;
+      --provider-id) label="$2"; shift 2 ;;
+      *) die "UNKNOWN_ARG: $1" ;;
+    esac
+  done
+  local f; f=$(provider_file)
+
+  case "$action" in
+    list)
+      # Read-only discovery from Pi's own configuration. No values invented.
+      local agent_dir="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
+      python3 - "$agent_dir" <<'PYEOF'
+import json, os, sys
+from pathlib import Path
+agent = Path(sys.argv[1])
+auth_p, models_p = agent / "auth.json", agent / "models.json"
+creds = set()
+try:
+    creds = set(json.loads(auth_p.read_text()))
+except Exception:
+    pass
+declared = {}
+try:
+    d = json.loads(models_p.read_text())
+    declared = d.get("providers") or d
+except Exception:
+    pass
+print("Pi providers with credentials:")
+for pid in sorted(creds):
+    v = declared.get(pid) if isinstance(declared.get(pid), dict) else {}
+    api = v.get("api") or "(not declared)"
+    base = v.get("baseUrl") or "(not declared)"
+    print(f"  {pid:<22} api={api:<26} baseUrl={base}")
+print()
+print("Declared-but-keyless providers:")
+for pid, v in sorted(declared.items()):
+    if isinstance(v, dict) and pid not in creds:
+        print(f"  {pid:<22} api={v.get('api') or '(not declared)'}")
+PYEOF
+      ;;
+    set)
+      [ -n "$slot" ] && [ -n "$base" ] && [ -n "$model" ] \
+        || die "MISSING_REQUIRED: providers set --slot openai|anthropic --base-url URL --model ID [--api-key-env VAR]"
+      [ "$slot" = "openai" ] || [ "$slot" = "anthropic" ] \
+        || die "INVALID_SLOT: '$slot' (must be openai or anthropic — the wire protocol, not the vendor)"
+      printf '%s' "$base" | grep -qE '^https?://' || die "INVALID_BASE_URL: '$base'"
+      mkdir -p "$STATE_DIR"
+      python3 - "$f" "$slot" "$base" "$model" "${keyenv:-}" "${label:-}" <<'PYEOF'
+import json, sys
+path, slot, base, model, keyenv, label = sys.argv[1:7]
+data = {
+    "slot": slot,
+    "baseUrl": base,
+    "model": model,
+    "apiKeyEnv": keyenv or ("OPENAI_API_KEY" if slot == "openai" else "ANTHROPIC_API_KEY"),
+    "providerId": label or slot,
+}
+open(path, "w").write(json.dumps(data, indent=2) + "\n")
+PYEOF
+      echo "PROVIDER_BOUND: $f"
+      cmd_providers show
+      ;;
+    show)
+      [ -f "$f" ] || { echo "PROVIDER_BOUND: none (run: sddctl providers set ...)"; return 0; }
+      python3 - "$f" <<'PYEOF'
+import json, os, sys
+d = json.load(open(sys.argv[1]))
+print("PROVIDER_BOUND:")
+print(f"  slot     : {d.get('slot')}")
+print(f"  provider : {d.get('providerId')}")
+print(f"  baseUrl  : {d.get('baseUrl')}")
+print(f"  model    : {d.get('model')}")
+env = d.get("apiKeyEnv")
+print(f"  key env  : {env} ({'present' if os.environ.get(env or '') else 'NOT SET'})")
+PYEOF
+      ;;
+    clear)
+      rm -f "$f"; echo "PROVIDER_BOUND: cleared"
+      ;;
+    *) die "Usage: sddctl providers {list|set|show|clear}" ;;
+  esac
+}
+
+case "${1:-}" in
+  init) shift; cmd_init "$@" ;;
+  doctor) shift; cmd_doctor "$@" ;;
+  status) shift; cmd_status "$@" ;;
+  admit) shift; parse_kv "$@"; bash "$ADAPTER/admission-gate.sh" admit --phase "${KV_PHASE:-A}" --approval-digest "$(sha256sum "${KV_SPEC:?}" | cut -d' ' -f1)" --task "$KV_TASK" --run-id "$KV_RUNID" ;;
+  providers) shift; cmd_providers "$@" ;;
+  release) shift; parse_kv "$@"; bash "$ADAPTER/admission-gate.sh" release --task "$KV_TASK" --run-id "$KV_RUNID" ;;
+  run) shift; cmd_run "$@" ;;
+  validate) shift; cmd_validate "$@" ;;
+  validate-packet) shift; cmd_validate_packet "$@" ;;
+  audit) shift; cmd_audit "$@" ;;
+  verify) shift; cmd_verify "$@" ;;
+  resume) shift; cmd_resume "$@" ;;
+  rollback) shift; cmd_rollback "$@" ;;
+  *) echo "Usage: sddctl {init|doctor|status|admit|release|run|resume|validate|audit|verify|rollback} [options]" >&2
+     exit 1 ;;
+esac

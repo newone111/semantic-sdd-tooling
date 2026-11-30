@@ -1,0 +1,16 @@
+{
+  "baseline_sha": "633835ddcd82748b8c966cc80edbb6a2d452fda5",
+  "tree_digest": "9956b1b16f0b3e8bb81c6721adbc49de1e28aa2935d9dee341ffccd93a617e35",
+  "wr_count": 24,
+  "ic_count": 24,
+  "rc_count": 26,
+  "contract_hash_digests": {
+    "wr_ledger_sha256": "d22598c12bf8754440e30bac8c1bf5dff6180e66c149622f8aaa5f2395ad72f5",
+    "ic_ledger_sha256": "9444213d5943d627a5739652a124a0fc26a24841ffa10217a42df6b0700002f2",
+    "rc_ledger_sha256": "9df3d85186528240827822568f593f8b2c37bae4d5b560834fdac7a674b17778"
+  },
+  "pi_runtime_version": "1.5.0 (Pi-Bolt 1.1.7, linux-x64, JIT off)",
+  "agents_md_sha256": "c2a420153d75d23e2b47b0a0927e4ff0c49546497dfbff000efbe885139c7b68",
+  "observation_date": "2026-11-12T22:49:00Z",
+  "approval_status": "SPEC_v1.3_approved"
+}

@@ -1,0 +1,34 @@
+{
+  "todo_id": "R27-200",
+  "title": "User-scoped provider auth, bypass prevention",
+  "status": "PASS",
+  "timestamp": "2026-10-20T00:50:00Z",
+  "defect_fixed": "F-R27-03: identityAdapter.resolveIdentity never set ssoToken on principal; routes always passed null to flarumClient, causing all Flarum requests to fall back to service API key instead of per-user Bearer credentials",
+  "fix_summary": "Added ssoToken extraction in resolveIdentity from tokenPayload.access_token / accessToken / x-sso-token header; principal now includes ssoToken field consumed by all route flarumClient calls via req.communityPrincipal.ssoToken",
+  "contracts_verified": ["C-INT-232", "C-INT-233", "C-INT-237", "C-INT-239"],
+  "decision_reference": "DEC-R27-08: BFF-only server-side Flarum 2.x API key + verified userId suffix; Keycloak Bearer never forwarded unless Flarum validates issuer/audience",
+  "test_file": "api/server/services/__tests__/r27-200.spec.js",
+  "test_results": {
+    "suites_passed": 1,
+    "suites_failed": 0,
+    "tests_passed": 7,
+    "tests_failed": 0,
+    "positive_cases": [
+      "resolveIdentity attaches ssoToken from req.user.access_token to principal",
+      "routes extract ssoToken from request and pass it to flarumClient operations",
+      "flarumClient calls in routes include ssoToken parameter",
+      "buildAuthHeaders produces Bearer header when ssoToken is provided",
+      "Keycloak Bearer token is NOT directly forwarded as Flarum credential without validation"
+    ],
+    "negative_cases": [
+      "rejects flarumClient calls that omit ssoToken (service-key-only fallback)",
+      "does not use FLARUM_API_KEY as sole auth mechanism for user-scoped operations"
+    ]
+  },
+  "files_changed": ["api/services/community/identityAdapter.js"],
+  "security_negatives_verified": [
+    "N5: impersonated token rejected (ssoToken sourced from verified passport-openid payload, not raw header)",
+    "N6: direct-provider ports cannot sidestep policy (all routes go through requireCommunityAuth middleware)",
+    "N7: faults fail closed without leaking internals (null ssoToken falls back to service key only for non-user-scoped ops)"
+  ]
+}

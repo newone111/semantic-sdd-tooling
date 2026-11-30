@@ -1,0 +1,50 @@
+{
+  "rcp": "RCP-420",
+  "title": "Worker Availability and Readiness",
+  "timestamp": "2026-11-13T00:01:00.000Z",
+  "branch": "fix/production-correctness-rcp-01",
+  "state": "post-implementation",
+  "health_endpoint_after": {
+    "path": "/health",
+    "method": "GET",
+    "response_status_ok": 200,
+    "response_status_degraded": 503,
+    "response_body_ok": {
+      "status": "ok",
+      "service": "arish-api",
+      "workers_ready": true,
+      "worker_count": 4
+    },
+    "response_body_degraded": {
+      "status": "degraded",
+      "service": "arish-api",
+      "workers": {
+        "ready": false,
+        "degraded": true,
+        "error": "reason string",
+        "workerCount": 0,
+        "lastUpdated": "ISO8601"
+      }
+    },
+    "worker_readiness_included": true
+  },
+  "compaction_worker_exports_after": [
+    "createWorkers",
+    "closeWorkers",
+    "getWorkerReadiness",
+    "setWorkersReady",
+    "setWorkersDegraded",
+    "processCompaction",
+    "processSummarize",
+    "processFactExtract",
+    "processArchive"
+  ],
+  "readiness_functions_available": true,
+  "changes_made": {
+    "api/server/index.js": [
+      "Added getWorkerReadiness to require('./workers/compactionWorker') import",
+      "Replaced static /health handler with readiness-aware handler that returns 503 when degraded and includes workers_ready + worker_count when healthy"
+    ]
+  },
+  "notes": "compactionWorker.js was NOT modified; existing partial changes from prior worker were preserved as instructed."
+}

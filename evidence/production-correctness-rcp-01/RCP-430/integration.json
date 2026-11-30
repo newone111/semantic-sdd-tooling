@@ -1,0 +1,29 @@
+{
+  "rcp": "RCP-430",
+  "title": "Per-Operation Embedding Provenance",
+  "state": "integration",
+  "timestamp": "2026-11-13T00:10:00Z",
+  "contract": {
+    "ucra_embed_signature": "async def embed(texts: list[str], *, task: str | None = None) -> tuple[list[list[float]], dict]",
+    "retriever_embed_signature": "async def _embed(text, *, tenant_id='', collection_scope=None) -> tuple[list, dict]",
+    "retriever_embed_cached_signature": "async def _embed_cached(text, scope_key) -> tuple[list, dict]",
+    "identity_fields": ["model", "generation_id"],
+    "cache_strategy": "dual-key: real_key (identity-based) + hint_key (config+generation fast-path)"
+  },
+  "callers_updated": [
+    "rag-service/app/services/retriever.py:query() — unpacks (vec, identity) from _embed()",
+    "rag-service/tests/test_cache_generation_pinning.py — mock returns (vectors, identity) tuple",
+    "rag-service/tests/test_dimension_authority.py — mock returns (vectors, identity) tuple",
+    "rag-service/tests/test_typed_failures.py — mock_ucra fixture returns (vectors, identity) tuple"
+  ],
+  "regression_tests": {
+    "command": "cd rag-service && python -m pytest tests/ -v --tb=short",
+    "total": 53,
+    "passed": 53,
+    "failed": 0
+  },
+  "branch": "fix/production-correctness-rcp-01",
+  "committed": true,
+  "pushed": false,
+  "merged": false
+}

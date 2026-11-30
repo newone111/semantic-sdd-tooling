@@ -1,0 +1,42 @@
+=== Zero-Consumption Adapter Verification ===
+Date: 2026-11-30
+Transport mode: deterministic (SEMANTIC_SDD_TEST_TRANSPORT=deterministic)
+Test suite: scripts/semantic-sdd/adapter/test-pi-adapter-zero-consumption.mjs
+
+[PASS] Z09 — Flow execution through real adapter
+  - PiBackedChatModel instantiated with deterministic transport
+  - bindTools() returns new instance with invoke()
+  - invoke() with BaseMessage[] returns AIMessageChunk shape
+  - tool_calls array present, usage_metadata propagated
+  - _getType() returns "ai", role is "ai"
+
+[PASS] Z10 — Message conversion fidelity
+  - SystemMessage, HumanMessage, AIMessage, ToolMessage converted correctly
+  - Array-form content with cache_control blocks handled without error
+  - Round-trip through messagesToPrompt produces non-empty prompt
+
+[PASS] Z11 — Tool call parsing from fixture
+  - Mock tool schema bound via bindTools()
+  - Fixture response contains ```tool_call block when tools present
+  - Parsed tool_call has valid name, args object, and call_* id
+
+[PASS] Z12 — Cancellation and error handling
+  - Pre-aborted AbortSignal causes immediate rejection with "Aborted" message
+  - No subprocess spawned on abort path
+
+[PASS] Z15 — Test environment isolation
+  - transportMetrics.spawnCalls = 0 (no child_process.execFile calls)
+  - transportMetrics.httpRequests = 0 (no network activity)
+  - transportMetrics.authJsonReads = 0 (no credential file access)
+  - transportMetrics.apiKeyEnvSets = 0 (no API key injection)
+
+ZERO_CONSUMPTION_VERIFIED
+
+[PASS] Z16 — Zero consumption proof
+  - 6 consecutive invokes (3 plain + 3 with tools) completed
+  - All metrics remain at zero across all iterations
+  - Deterministic transport fully substitutes pi-bolt boundary
+
+=== Summary ===
+Total: 6 | Passed: 6 | Failed: 0
+Zero provider consumption: CONFIRMED

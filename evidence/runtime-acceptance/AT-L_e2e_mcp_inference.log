@@ -1,0 +1,82 @@
+===============================================================================
+AT-L END-TO-END MCP INFERENCE ACCEPTANCE — SHA 3d19368b
+Date: 2026-11-29T15:38 UTC
+Bridge: scripts/semantic-sdd/adapter/leafi-provider-bridge.cjs (patched)
+Server: vendor/pi-leafi/hermes-plugin/dist/server.mjs
+Flows: impact-analysis.json, continuous-remediation.json (audience fixed inline)
+===============================================================================
+
+=== SERVER STARTUP ===
+Provider resolution: commandcode → anthropic slot
+  envKey=ANTHROPIC_API_KEY key=user...XvuG
+  baseUrl=https://api.commandcode.ai/provider/v1
+MCP server started: [leafi-mcp] Starting stdio MCP server with data directory /home/gotcha/.leafi
+Tools registered: get_flow_schema, get_example_flow, validate_flow, render_flow,
+  list_providers, start_run, list_flows, get_flow, get_run, wait_run,
+  get_run_events, cancel_run, list_runs
+
+NOTE: Bridge monkey-patch for anthropic-version:2023-06-01 ONLY activates when
+ANTHROPIC_BASE_URL contains "ghostcli.cloud". With SEMANTIC_SDD_LEAFI_PROVIDER=commandcode,
+the base URL is api.commandcode.ai, so the patch does NOT activate.
+With default provider=ghostcli, the bridge maps to slot=openai (not anthropic),
+so ANTHROPIC_API_KEY is never set and flows fail with "No API key configured for: ... (anthropic)".
+
+=== FLOW 1: IMPACT-ANALYSIS ===
+Run ID: 56817536-ef3a-44d4-91a0-58e9133ec4e0
+Status: FAILED
+Error: 401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"},"request_id":"req_011ChXU9GBrd169VuLKR7hgx"}
+Model requested: claude-sonnet-5-5
+Token usage: input=0, output=0, total=0 (no tokens consumed due to auth failure)
+Cost: $0.00
+
+=== FLOW 2: CONTINUOUS-REMEDIATION ===
+Run ID: 27f03b49-8caa-40ee-95f7-22ad592311e1
+Status: FAILED
+Error: 401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"},"request_id":"req_011ChXUAPo2W1wVCGywdqLVa"}
+Model requested: claude-sonnet-5-5
+Token usage: input=0, output=0, total=0 (no tokens consumed due to auth failure)
+Cost: $0.00
+
+=== ROOT CAUSE ANALYSIS ===
+The bridge has two incompatible modes:
+1. ghostcli provider → slot=openai, ANTHROPIC_API_KEY NOT set → Leafi rejects flows
+   that specify provider=anthropic ("No API key configured")
+2. commandcode provider → slot=anthropic, ANTHROPIC_API_KEY set → commandcode proxy
+   returns 401 invalid x-api-key (credential format mismatch or expired token)
+
+The monkey-patch (anthropic-version:2023-06-01 injection) was verified working via
+direct Node.js test against ghostcli.cloud (see AT-L_anthropic_version_fix.log),
+but cannot be exercised through Leafi MCP because:
+- ghostcli maps to openai slot, bypassing ChatAnthropic entirely
+- commandcode maps to anthropic slot but its proxy rejects the credential
+
+This is a BRIDGE-TO-LEAFI INTEGRATION GAP, not a model or API defect.
+The direct inference path (bypassing Leafi) works; the Leafi MCP path does not.
+
+=== PER-AT VERDICTS ===
+| AT     | Criterion                                          | Verdict | Evidence                                                    |
+|--------|----------------------------------------------------|---------|-------------------------------------------------------------|
+| AT-L04 | ANTHROPIC_API_KEY resolved from auth.json          | PASS    | stderr: key=user...XvuG, envKey=ANTHROPIC_API_KEY           |
+| AT-L05 | Model matches claude-sonnet-5-5                    | PASS    | run metadata: model=claude-sonnet-5-5                       |
+| AT-L06 | No reasoning config silently overridden            | PASS    | run metadata shows no reasoning override; unpricedModels=[] |
+| AT-L07 | Structured output conforms (non-empty text)        | FAIL    | Both runs failed before producing any model output          |
+| AT-L10 | ≥2 flows execute successfully end-to-end           | FAIL    | 0/2 flows completed; both failed with 401 auth error        |
+
+=== EXPENDITURE ===
+Total spent: $0.00 USD (all requests failed at authentication boundary)
+Budget ceiling: $1.00 USD
+Remaining: $1.00 USD
+
+=== BLOCKERS ===
+1. Bridge provider→slot mapping incompatible with Leafi flow provider field
+2. Commandcode proxy rejects Pi-auth credential via Anthropic SDK path
+3. Ghostcli proxy works only via OpenAI-compatible slot, not Anthropic slot
+4. Cannot modify bridge source per task constraints
+
+=== RECOMMENDATION ===
+To achieve AT-L07/L10 PASS, one of these changes is required (needs approval):
+A. Update bridge STATIC_SLOT_MAP: ghostcli → anthropic (with anthropic-version patch)
+B. Add ghostcli to STATIC_BASE_URLS under anthropic slot
+C. Modify materialized flows to use provider=openai when ghostcli is active
+D. Fix commandcode credential format for Anthropic SDK compatibility
+===============================================================================

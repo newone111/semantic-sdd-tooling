@@ -1,0 +1,30 @@
+{
+  "task": "RCP-130",
+  "branch": "fix/production-correctness-rcp-01",
+  "head": "6f9a5f96",
+  "npm_ci_convergence": {
+    "command": "npm ci",
+    "working_directory": "/home/gotcha/repos/Arish-v5",
+    "exit_code": 0,
+    "packages_installed": 3266,
+    "vulnerabilities": "130 (pre-existing, no lockfile change)"
+  },
+  "workflow_fixes": {
+    "r5-local-ci.yml": [
+      "cache-dependency-path changed from api/package-lock.json to package-lock.json",
+      "cache-dependency-path changed from client/package-lock.json to package-lock.json",
+      "removed working-directory: api from npm ci step (now runs at workspace root)",
+      "removed working-directory: client from npm ci step (now runs at workspace root)"
+    ],
+    "rag-engine.yml": [
+      "added cache: npm and cache-dependency-path: package-lock.json to setup-node",
+      "changed npm ci --prefix api to npm ci at workspace root"
+    ],
+    "no-truncation-guard.yml": [
+      "added cache: npm and cache-dependency-path: package-lock.json to setup-node",
+      "removed working-directory: api from npm ci step (now runs at workspace root)"
+    ]
+  },
+  "yaml_validation": "passed (python yaml.safe_load on all three files)",
+  "dependency_drift": "none — lockfile unchanged, npm ci exit 0"
+}

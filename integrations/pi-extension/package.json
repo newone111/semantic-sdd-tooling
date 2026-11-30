@@ -1,0 +1,13 @@
+{
+  "name": "semantic-sdd-enforcement",
+  "version": "1.0.0",
+  "description": "Mechanical F45/F46 enforcement for Pi \u2014 SDD-SEMANTIC-INTEGRATION/3.0.0-draft compliance gate.",
+  "type": "module",
+  "private": true,
+  "pi": {
+    "extensions": [
+      "./sdd-enforcement.ts",
+      "./sdd-orchestrate.ts"
+    ]
+  }
+}

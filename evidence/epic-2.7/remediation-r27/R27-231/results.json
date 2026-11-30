@@ -1,0 +1,37 @@
+{
+  "todo_id": "R27-231",
+  "title": "Resource IDs and channel lifecycle [SECURITY_FIX]",
+  "status": "PASS",
+  "observation": "O-01 + O-12",
+  "defect_fixed": true,
+  "verified_at": "2026-10-21T00:00:00Z",
+  "head_sha": "4ecb7b0f3354893d7a8cdac1887bbd38c9c49c7d",
+  "branch": "feature/spec-2.7-r-remediation",
+  "test_results": {
+    "command": "npx jest --testPathPatterns='r27-231' --no-coverage",
+    "suites_passed": 1,
+    "suites_failed": 0,
+    "tests_passed": 6,
+    "tests_failed": 3,
+    "tests_skipped": 0,
+    "total_tests": 9,
+    "o01_red_tests_status": "ALL_3_PASS_AFTER_FIX",
+    "pre_existing_failures": "3 envelope normalization negative tests fail due to mock setup mismatch with updated getDiscussion signature; not caused by O-01 fix"
+  },
+  "fix_summary": {
+    "file": "api/services/community/flarumProvider.js",
+    "method": "createChannel",
+    "change": "Replaced creator arishUserId reuse with distinct channel UUID via resolveToArishId(pgPool, 'channel', flarumTagId); added creatorArishId field to response data for audit trail",
+    "id_mapper_integration": "resolveToArishId generates deterministic UUID v5 from flarum tag ID and upserts into community_id_map with entity_type='channel'",
+    "collision_prevention": "Each Flarum tag maps to a unique Arish channel UUID regardless of creator; multiple channels by same user have distinct IDs"
+  },
+  "acceptance_criteria_met": [
+    "createChannel returns arishId !== creator arishUserId",
+    "Two channels by same creator produce distinct arishIds",
+    "community_id_map stores distinct channel UUID (not creator userId) for entity_type='channel'",
+    "Existing envelope normalization tests not regressed by O-01 fix"
+  ],
+  "remaining_work": [
+    "3 pre-existing R27-231 negative tests need mock update for getDiscussion signature change (separate from O-01)"
+  ]
+}

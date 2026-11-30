@@ -1,0 +1,27 @@
+{
+  "rcp": "RCP-420",
+  "title": "Worker Availability and Readiness",
+  "timestamp": "2026-11-13T00:00:00.000Z",
+  "branch": "fix/production-correctness-rcp-01",
+  "state": "pre-implementation",
+  "health_endpoint_before": {
+    "path": "/health",
+    "method": "GET",
+    "response_status": 200,
+    "response_body": {
+      "status": "ok",
+      "service": "arish-api"
+    },
+    "worker_readiness_included": false
+  },
+  "compaction_worker_exports_before": [
+    "createWorkers",
+    "closeWorkers",
+    "processCompaction",
+    "processSummarize",
+    "processFactExtract",
+    "processArchive"
+  ],
+  "readiness_functions_available": false,
+  "notes": "Health endpoint did not expose worker readiness. getWorkerReadiness, setWorkersReady, setWorkersDegraded were added by a prior partial worker but not wired into index.js."
+}

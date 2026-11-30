@@ -1,0 +1,38 @@
+# Reasoning Effort Configuration — Behavioral Verification Log
+# Date: 2026-11-30
+# Branch: feature/semantic-sdd-integration
+# ZERO CONSUMPTION: No inference, no API calls, no tokens used.
+
+## Pi Reasoning-Effort Mechanism Discovered
+- CLI flag: `pi-bolt --thinking <level>`
+- Supported values: off, minimal, low, medium, high, xhigh, max
+- Source: `pi-bolt --help` output
+- Settings.json keys checked: defaultThinking, reasoningEffort, thinking (none present in current settings)
+- No env var native to Pi for reasoning effort; SDD introduces SEMANTIC_SDD_<ROLE>_REASONING_EFFORT
+
+## Test Verdict Table
+
+| ID    | Description                                      | Status | Detail                                                                                          |
+|-------|--------------------------------------------------|--------|-------------------------------------------------------------------------------------------------|
+| RE-01 | Inheritance from Pi settings works               | PASS   | Inheritance resolved: value=(none), source=provider-default                                     |
+| RE-02 | Role-specific override works                     | PASS   | Role override works: leafi reasoningEffort=high (source: project:.semantic-sdd-config.json)     |
+| RE-03 | Invalid effort level throws explicit error        | PASS   | Invalid effort rejected with "not supported" + "Supported values" message                       |
+| RE-04 | Config persists across read/write cycles          | PASS   | Persistence verified: verifier=medium, diagnosis=xhigh                                          |
+| RE-05 | Consumer receives correct effort value            | PASS   | PiBackedChatModel stores reasoningEffort; bindTools preserves it                                |
+| RE-06 | Environment variable override works               | PASS   | Env override works: max (source: env:SEMANTIC_SDD_LEAFI_REASONING_EFFORT)                       |
+| RE-07 | Default role inheritance for non-default roles    | PASS   | Default inheritance works: leafi gets low from project:.semantic-sdd-config.json[default]       |
+| RE-08 | SUPPORTED_REASONING_EFFORTS matches pi-bolt       | PASS   | Supported values match Pi mechanism: off, minimal, low, medium, high, xhigh, max                |
+
+## Summary
+RESULTS: 8 PASS, 0 FAIL out of 8 tests
+
+## Files Changed
+- scripts/semantic-sdd/sdd-config.mjs — added reasoningEffort field, getEffectiveReasoningEffort(), validation, export
+- scripts/semantic-sdd/sdd-config-cli.mjs — added --reasoning-effort flag to set, display in show/validate
+- scripts/semantic-sdd/adapter/pi-model-adapter.mjs — constructor accepts reasoningEffort, passes --thinking to pi-bolt
+- scripts/semantic-sdd/adapter/pi-model-factory.mjs — resolves reasoningEffort from config, passes to adapter
+- scripts/semantic-sdd/test-reasoning-effort-config.mjs — 8 behavioral verification tests (new file)
+
+## Zero Consumption Confirmation
+All tests operate on filesystem reads/writes and env var manipulation only.
+No inference, no API calls, no token usage.

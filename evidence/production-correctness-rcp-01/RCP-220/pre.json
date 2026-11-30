@@ -1,0 +1,18 @@
+{
+  "rcp": "RCP-220",
+  "title": "End-to-End Retrieval Option Fidelity",
+  "timestamp": "2026-11-13T00:00:00Z",
+  "branch": "fix/production-correctness-rcp-01",
+  "findings": {
+    "filters": "DROPPED — body.filters accepted in QueryRequest but not included in delegation proxy JSON",
+    "document_ids": "DROPPED — body.document_ids accepted but not forwarded to rag-service",
+    "lexical": "DROPPED — body.retrieval.lexical accepted but not forwarded",
+    "rerank": "MIS-MAPPED — proxy sent body.retrieval.vector as 'rerank' instead of body.retrieval.rerank",
+    "as_of": "DROPPED — body.as_of accepted but not forwarded to rag-service"
+  },
+  "affected_files": [
+    "memory-engine/app/routers/canonical_query.py",
+    "rag-service/app/routers/query.py"
+  ],
+  "test_status": "RED — 10/10 tests failed confirming silent drops"
+}

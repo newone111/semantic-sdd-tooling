@@ -1,0 +1,32 @@
+{
+  "rcp_id": "RCP-330",
+  "spec_version": "v1.3",
+  "title": "Benchmark Actor/Tenant Authorization — Forged Header Vulnerability",
+  "baseline_branch": "fix/production-correctness-rcp-01",
+  "baseline_commit": "pre-rcp-330",
+  "vulnerability": {
+    "description": "Benchmark lifecycle endpoints (cancel, resume, review) trusted client-supplied X-Actor-Id and X-Is-Admin headers for authorization decisions.",
+    "impact": "Any caller with the X-Internal-Key (internal service-to-service secret) could forge X-Is-Admin: true to bypass owner checks and cancel/resume/review any benchmark job across all tenants.",
+    "root_cause": "Header parameters bound directly via FastAPI Header() without verification that they were set by a trusted proxy after OIDC token validation.",
+    "affected_endpoints": [
+      "POST /v1/benchmark/runs/{job_id}/cancel",
+      "POST /v1/benchmark/runs/{job_id}/resume",
+      "POST /v1/benchmark/runs/{job_id}/review"
+    ],
+    "proxy_gap": "api/server/routes/memoryEngine.js proxied browser requests to memory-engine without injecting verified principal identity from req.user; it only injected X-Internal-Key."
+  },
+  "governing_contract": {
+    "spec": "ARISH-RCP-01 SPEC v1.3",
+    "invariants": [
+      "Principal identity MUST be derived from verified OIDC token, not client-supplied headers",
+      "Non-admin users MUST NOT access admin-only benchmark operations",
+      "Tenant isolation: user can only access their own tenant's benchmarks",
+      "Forged X-Is-Admin/X-Actor-Id MUST be rejected"
+    ]
+  },
+  "test_baseline": {
+    "command": "cd memory-engine && python -m pytest tests/test_benchmark_lifecycle.py -v",
+    "expected": "Existing tests pass with legacy X-Actor-Id headers (proves defect exists — tests exercise the vulnerable path)",
+    "forge_poc": "POST with X-Actor-Id: attacker, X-Is-Admin: true, X-Internal-Key: valid → 200 (unauthorized cancellation)"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "todo_id": "R27-300",
+  "title": "Notification ingestion and read-state sync",
+  "status": "PASS",
+  "timestamp": "2026-10-20T01:30:00Z",
+  "defects_fixed": [
+    "F-R27-11: FlarumCommunityProvider.listNotifications and markNotificationRead were FLARUM_METHOD_PENDING stubs — replaced with real implementations returning canonical CommunityEnvelope arrays via Flarum notifications API",
+    "F-R27-11: No notification routes existed in community.js — added GET /notifications and PATCH /notifications/:id/read endpoints consuming provider envelopes"
+  ],
+  "contracts_verified": ["C-DATA-001", "C-PROV-001", "C-INT-237"],
+  "test_file": "api/server/services/__tests__/r27-300.spec.js",
+  "test_results": {
+    "suites_passed": 1,
+    "suites_failed": 0,
+    "tests_passed": 8,
+    "tests_failed": 0,
+    "positive_cases": [
+      "FlarumCommunityProvider.listNotifications is implemented (not a stub)",
+      "FlarumCommunityProvider.markNotificationRead is implemented (not a stub)",
+      "routes expose GET /notifications endpoint",
+      "routes expose PATCH or POST for marking notifications read",
+      "notification route responses use canonical envelope fields"
+    ],
+    "negative_cases": [
+      "rejects listNotifications that throws FLARUM_METHOD_PENDING",
+      "rejects markNotificationRead that throws FLARUM_METHOD_PENDING",
+      "rejects notification routes missing envelope normalization"
+    ]
+  },
+  "files_changed": ["api/services/community/flarumProvider.js", "api/server/routes/community.js"]
+}

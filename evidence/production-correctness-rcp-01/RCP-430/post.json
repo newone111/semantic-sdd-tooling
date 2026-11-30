@@ -1,0 +1,24 @@
+{
+  "rcp": "RCP-430",
+  "title": "Per-Operation Embedding Provenance",
+  "state": "post",
+  "timestamp": "2026-11-13T00:05:00Z",
+  "changes": {
+    "ucra_embed_return": "tuple[list[list[float]], dict] with per-operation identity",
+    "retriever_embed_return": "tuple[list[float], dict] propagated from UCRA",
+    "cache_key": "identity-based real_key + generation-aware hint_key (dual storage)",
+    "provenance_source": "per-operation identity returned from embed(), no shared state dependency"
+  },
+  "files_changed": [
+    "rag-service/app/services/retriever.py",
+    "rag-service/tests/test_cache_generation_pinning.py",
+    "rag-service/tests/test_dimension_authority.py",
+    "rag-service/tests/test_typed_failures.py"
+  ],
+  "test_results": {
+    "total": 53,
+    "passed": 53,
+    "failed": 0,
+    "command": "cd rag-service && python -m pytest tests/ -v --tb=short"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "rcp": "RCP-410",
+  "title": "Archive Job Failure Truthfulness",
+  "spec": "ARISH-RCP-01 v1.3",
+  "branch": "fix/production-correctness-rcp-01",
+  "timestamp": "2026-11-13T00:01:00Z",
+  "fix_applied": {
+    "file": "api/server/workers/compactionWorker.js",
+    "function": "processArchive",
+    "change": "Changed from returning status object (silent success) to throwing Error (BullMQ FAILED state)",
+    "error_messages": [
+      "Archive format not supported for conversation {id}: vector storage not implemented",
+      "Archive format not supported for conversation {id}: vector storage flag enabled but implementation missing"
+    ]
+  },
+  "test_results": {
+    "rcp410_tests": {
+      "file": "api/server/workers/__tests__/rcp410-archive-failure-truthfulness.spec.js",
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "status": "GREEN"
+    },
+    "existing_archive_tests_updated": {
+      "file": "api/server/workers/__tests__/archiveProcessor.spec.js",
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "note": "Updated T-320 tests to expect throw instead of resolve; contract aligned with RCP-410"
+    }
+  },
+  "behavior_after_fix": {
+    "unsupported_archive": "throws Error → BullMQ marks job FAILED",
+    "vectorStored_true_possible": false,
+    "silent_success_eliminated": true
+  }
+}

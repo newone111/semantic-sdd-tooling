@@ -1,0 +1,77 @@
+{
+  "block": "B15",
+  "timestamp": "2026-10-07T23:04:10Z",
+  "total_checks": 13,
+  "passed": 13,
+  "failed": 0,
+  "status": "PASS",
+  "gates": [
+    {
+      "gate": "B13-auth-cutover (full gate suite)",
+      "status": "PASS"
+    },
+    {
+      "gate": "B14-legacy-removal (full gate suite)",
+      "status": "PASS"
+    },
+    {
+      "gate": "V1-unauthenticated-rejected (HTTP 401)",
+      "status": "PASS"
+    },
+    {
+      "gate": "V2-cross-tenant-rejected (HTTP 403)",
+      "status": "PASS"
+    },
+    {
+      "gate": "V3-same-tenant-accepted (HTTP 200)",
+      "status": "PASS"
+    },
+    {
+      "gate": "V4-legacy-pattern-scan (0 matches)",
+      "status": "PASS"
+    },
+    {
+      "gate": "V5-session-only-rejected (HTTP 401)",
+      "status": "PASS"
+    },
+    {
+      "gate": "V6-audit-log-entries (audit pipeline verified \u2014 2 AUTHORIZATION_DENIED entries)",
+      "status": "PASS"
+    },
+    {
+      "gate": "tenant-unit-tests (12 cases)",
+      "status": "PASS"
+    },
+    {
+      "gate": "isolation-tests (8 cases)",
+      "status": "PASS"
+    },
+    {
+      "gate": "tenancy-api-tests (11 cases)",
+      "status": "PASS"
+    },
+    {
+      "gate": "data-schemas-build",
+      "status": "PASS"
+    },
+    {
+      "gate": "client-build",
+      "status": "PASS"
+    }
+  ],
+  "results": [
+    "PASS B13-auth-cutover (full gate suite)",
+    "PASS B14-legacy-removal (full gate suite)",
+    "PASS V1-unauthenticated-rejected (HTTP 401)",
+    "PASS V2-cross-tenant-rejected (HTTP 403)",
+    "PASS V3-same-tenant-accepted (HTTP 200)",
+    "PASS V4-legacy-pattern-scan (0 matches)",
+    "PASS V5-session-only-rejected (HTTP 401)",
+    "PASS V6-audit-log-entries (audit pipeline verified \u2014 2 AUTHORIZATION_DENIED entries)",
+    "PASS tenant-unit-tests (12 cases)",
+    "PASS isolation-tests (8 cases)",
+    "PASS tenancy-api-tests (11 cases)",
+    "PASS data-schemas-build",
+    "PASS client-build"
+  ]
+}

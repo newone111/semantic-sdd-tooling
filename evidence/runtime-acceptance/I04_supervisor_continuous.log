@@ -1,0 +1,12 @@
+=== I04 CONTINUOUS SUPERVISOR EXECUTION TEST ===
+Timestamp: 2026-11-29T13:15:29Z
+Run ID: test-i04-run1
+SHA: test-sha-abc123
+
+SDD_RUN: runId=test-i04-run1 sha=test-sha-abc123 tasks=3
+  DONE  task-A  criteria=1
+  REMEDIATION_REQUIRED task-B  failing=['gate-B'] attempt=1/3 criterion_max=1
+  DONE  task-B  criteria=1
+  DONE  task-C  criteria=1
+SDD_RUN_SUMMARY: DONE=3
+SDD_RUN_RESULT: OBLIGATIONS_PENDING (Runtime acceptance INDEX not found at /tmp/semantic-sdd/evidence/runtime-acceptance/INDEX.json)

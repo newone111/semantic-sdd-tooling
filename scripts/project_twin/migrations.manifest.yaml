@@ -1,0 +1,102 @@
+# SPEC 2.6 Main Branch Recovery — Migration Manifest
+# Created: 2026-10-16 (R26-100)
+# Authority: SPEC_2.6_MAIN_BRANCH_RECOVERY_AND_CLEANUP.md §3, §5
+#
+# This manifest defines the canonical migration order for the project_twin schema.
+# Each entry must have a matching .sql file in scripts/project_twin/migrations/.
+# Rollback files follow the convention <name>.rollback.sql.
+#
+# Verification: api/test/migrations/migrationChain.v16.spec.js (extended for M7-M9)
+# Runner: cd api && TEST_PG_URL=<disposable-pg> npx jest --testPathPatterns='migrationChain' --testTimeout=60000
+
+version: '1.0'
+schema: project_twin
+baseline_sha: df6bd4df95aae039b95683c40ab768ccac1bd1a3
+
+migrations:
+  - id: M1
+    file: M1_create_identity_tenancy_schema.sql
+    rollback: null  # foundational schema; no safe rollback
+    description: Create project_twin schema with tenants, users, tenant_memberships, workspace_memberships tables
+    depends_on: []
+
+  - id: M1b
+    file: M1b_add_platform_role_to_users.sql
+    rollback: null
+    description: Add platform_role column to project_twin.users
+    depends_on: [M1]
+
+  - id: M2
+    file: M2_backfill_users_from_legacy.sql
+    rollback: M2_backfill_users_from_legacy.rollback.sql
+    description: Backfill canonical users from legacy twin_project_members
+    depends_on: [M1, M1b]
+
+  - id: M2b
+    file: M2b_reconcile_duplicate_identities.sql
+    rollback: null
+    description: Reconcile duplicate legacy_user_id entries
+    depends_on: [M2]
+
+  - id: M3
+    file: M3_backfill_tenants_from_projects.sql
+    rollback: M3_backfill_tenants_from_projects.rollback.sql
+    description: Backfill tenants from twin_projects.tenant_id
+    depends_on: [M2]
+
+  - id: M4
+    file: M4_backfill_tenant_memberships.sql
+    rollback: M4_backfill_tenant_memberships.rollback.sql
+    description: Backfill tenant_memberships from legacy project members
+    depends_on: [M3]
+
+  - id: M5
+    file: M5_backfill_workspace_memberships.sql
+    rollback: M5_backfill_workspace_memberships.rollback.sql
+    description: Backfill workspace_memberships from legacy project members
+    depends_on: [M4]
+
+  - id: M6
+    file: M6_link_keycloak_subjects.sql
+    rollback: M6_link_keycloak_subjects.rollback.sql
+    description: Link canonical users to Keycloak subjects
+    depends_on: [M2]
+
+  - id: M7
+    file: M7_add_billing_subscriptions.sql
+    rollback: M7_add_billing_subscriptions.rollback.sql
+    description: Add subscriptions and plan_features tables for billing enforcement
+    depends_on: [M3]
+    source_branch: feature/commit-untracked-backend-features
+    recovery_disposition: RECOVER
+
+  - id: M8
+    file: M8_add_abac_policies.sql
+    rollback: M8_add_abac_policies.rollback.sql
+    description: Add abac_policies table for attribute-based access control
+    depends_on: [M3]
+    source_branch: feature/commit-untracked-backend-features
+    recovery_disposition: RECOVER
+
+  - id: M9
+    file: M9_add_self_registrations.sql
+    rollback: M9_add_self_registrations.rollback.sql
+    description: Add self_registrations table for public signup marketplace
+    depends_on: [M3]
+    source_branch: feature/commit-untracked-backend-features
+    recovery_disposition: SUPERSEDED_BY_MAIN  # main already has merged self-registration; verify behavioral equivalence
+
+integrity:
+  unique_constraints:
+    - table: users
+      columns: [legacy_user_id]
+    - table: tenant_memberships
+      columns: [user_id, tenant_id]
+    - table: workspace_memberships
+      columns: [user_id, workspace_id]
+    - table: subscriptions
+      columns: [tenant_id]
+    - table: self_registrations
+      columns: [token_hash]
+  idempotency: All migrations use IF NOT EXISTS / ON CONFLICT DO NOTHING patterns
+  fingerprint: sha256 of concatenated migration SQL files in order (computed at verification time)

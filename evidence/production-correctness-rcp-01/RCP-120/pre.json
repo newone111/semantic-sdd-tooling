@@ -1,0 +1,13 @@
+{
+  "task": "RCP-120",
+  "spec": "ARISH-RCP-01 v1.3",
+  "branch": "fix/production-correctness-rcp-01",
+  "head": "6f9a5f96",
+  "timestamp": "2026-11-13T00:00:00Z",
+  "collection_status": "success",
+  "tests_collected": 1373,
+  "pyproject_coverage_enforcement": false,
+  "ci_workflow_pattern": "pytest memory-engine/tests/ (no cd, no python -m)",
+  "import_root_issues": "none observed at collection time",
+  "notes": "Baseline before RCP-120 changes. Collection succeeded but CI workflows used fragile path-based pytest invocation without cd or python -m, risking import-root errors in clean environments. No coverage config in pyproject.toml."
+}

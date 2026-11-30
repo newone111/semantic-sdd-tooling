@@ -1,0 +1,27 @@
+RC_ID,Text,Acceptance
+RC-01,G1 architecture legacy sweep reports four call sites,At baseline G1 exits nonzero; identify each of 4 matched real source locations vs IM-1 exclusions.
+RC-02,pytest collection imports fail: tests/app,"Run memory-engine workflow pytest step unchanged; capture import/collection exception (`tests`, `app`) and exit."
+RC-03,API/client CI uses absent per-package lockfiles,Run API/client setup-node cache steps and `npm ci --prefix api`; show missing package locks despite root lock.
+RC-04,context-integrity Jest cannot resolve data-schemas,Run unchanged FR-R008 Jest; capture unresolved `@librechat/data-schemas` stack.
+RC-05,R5 DOM/API gate never runs due to setup-node cache path,Run unchanged R5 API+DOM jobs; capture setup-node cache-path failure before substantive tests.
+RC-06,generate_embeddings job fails with unclassified cause,"Capture generator workflow failing step, exit and underlying cause; do not assume failure is application code."
+RC-07,canonical query truncates collection_ids to first,Send authorized two-collection request through canonical proxy; observe upstream body contains only first collection.
+RC-08,canonical delegation maps project_id from tenant_id,Send tenant T and independently distinct project P; inspect delegated project_id; prove T substituted for P.
+RC-09,"canonical delegation drops filter, docs, lexical/rerank, as_of","Send document_ids, lexical=true/vector=false, rerank=false and as_of through proxy; inspect dropped/misinterpreted fields."
+RC-10,active admin Evaluation Page is placeholder,Navigate `/d/evaluation`; assert live run action absent and placeholder copy present.
+RC-11,Lab cancel/resume/review frontend endpoint mismatch,Click/use Lab cancel/resume/review against API test server; capture 404 for old URLs versus actual route registry.
+RC-12,benchmark enqueue self-claims RUNNING without consumer,Enqueue while consumer is stopped; observe `running/claimed=true` without worker ownership or execution.
+RC-13,cancel/resume/review trust X-Is-Admin and default actor,With valid internal key send forged X-Is-Admin and alien X-Actor-Id; observe authority decision; test empty owner.
+RC-14,unsupported archive processor returns normal result,Execute BullMQ ARCHIVE without backend; observe processor resolves `NOT_SUPPORTED` and BullMQ job becomes completed.
+RC-15,worker bootstrap failure leaves API serving without indication,Prevent compaction worker creation at startup; record API HTTP readiness and job queue behavior.
+RC-16,last embedding model identity stored on shared UCRA client,Concurrent UCRA embedding calls return two distinct generation identities; demonstrate shared last-model race candidate.
+RC-17,internal signed token permits missing aud legacy tokens,Sign a valid legacy no-aud token in isolated test; confirm internal service accepts it; enumerate authorized issuers.
+RC-18,realm source sslRequired none; live truth unverified,"Read source `sslRequired:none`; independently capture effective running realm, ingress TLS, issuer (no live assumption)."
+RC-19,tracked New Relic credential; revocation not demonstrated,Read tracked New Relic config without logging value; prove active/revoked status is UNKNOWN until approved check.
+RC-20,IC-11/IC-22 OIDC E2E blocked by auth fixture and role mapping,Compile and list IC-11/22 tests; catch undefined BASE; two roles reuse one login helper; placeholder assertions.
+RC-21,remote CI failures contradict local conditional-go claim,"Fetch exact commit check runs; record failed mandatory jobs, stale report claims and nonrun test suites."
+RC-22,release evidence split among source/image/runtime SHAs,"Compare closure build/test SHA, image digest, config and fixture; detect mismatch or missing proof."
+RC-23,"live restoration, rollback, tenant-isolation and browser coverage not independently verified",Inventory existing restore/rollback/tenant isolation evidence; mark each missing live control NOT_RUN.
+RC-24,24 legacy IC classifications include non-PASS/FAIL_TEST_DRIFT; closure count not release acceptance,"Reconcile IC-01..24 statuses; flag IC-02 FAIL_TEST_DRIFT, IC-23 RE_EXECUTED, IC-24 PARTIAL as not PASS."
+RC-25,IC-11 and IC-22 E2E specs use undefined `BASE` (source fails at runtime),Typecheck/browser fails due to unresolved `BASE`
+RC-26,IC-11 uses same login helper/identity for admin and non-admin; IC-11/22 assert placeholder shell instead of working user outcome,Auth classes indistinguishable; stub page is accepted as correct

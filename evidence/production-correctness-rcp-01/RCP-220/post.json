@@ -1,0 +1,26 @@
+{
+  "rcp": "RCP-220",
+  "title": "End-to-End Retrieval Option Fidelity",
+  "timestamp": "2026-11-13T00:05:00Z",
+  "branch": "fix/production-correctness-rcp-01",
+  "fixes_applied": {
+    "canonical_query.py": "Added filters, document_ids, lexical, as_of to delegation proxy JSON; corrected rerank mapping from body.retrieval.vector to body.retrieval.rerank",
+    "rag-service/query.py": "Added filters, document_ids, lexical, as_of fields to QueryRequest model; resolved None rerank to server default; parsed as_of ISO-8601 to epoch ms; forwarded doc_ids and as_of_ms to retriever.query()"
+  },
+  "test_results": {
+    "rcp220_option_fidelity": "10/10 PASSED — all options faithfully propagated through delegation proxy",
+    "existing_canonical_tests": "14/14 PASSED — no regressions in test_p03c_canonical.py"
+  },
+  "options_verified": [
+    { "option": "filters", "status": "FORWARDED", "key_in_delegated_json": "filters" },
+    { "option": "document_ids", "status": "FORWARDED", "key_in_delegated_json": "document_ids" },
+    { "option": "lexical", "status": "FORWARDED", "key_in_delegated_json": "lexical" },
+    {
+      "option": "rerank",
+      "status": "CORRECTED",
+      "key_in_delegated_json": "rerank",
+      "note": "was mis-mapped to body.retrieval.vector; now uses body.retrieval.rerank"
+    },
+    { "option": "as_of", "status": "FORWARDED", "key_in_delegated_json": "as_of" }
+  ]
+}

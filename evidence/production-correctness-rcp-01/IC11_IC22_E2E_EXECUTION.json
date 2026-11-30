@@ -1,0 +1,105 @@
+{
+  "task": "IC-11/IC-22 Credential Discovery and E2E Attempt",
+  "branch": "fix/production-correctness-rcp-01",
+  "commit": "ad652916",
+  "date": "2026-11-13",
+  "authorization": "DEV OIDC test identity configuration granted",
+  "credential_source": {
+    "keycloak_admin": {
+      "found": true,
+      "location": ".env lines 1028-1029",
+      "vars": ["KEYCLOAK_BOOTSTRAP_ADMIN_USER", "KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD"],
+      "values_redacted": true
+    },
+    "keycloak_db": {
+      "found": true,
+      "location": ".env lines 1026-1027",
+      "vars": ["KEYCLOAK_DB_USER", "KEYCLOAK_DB_PASSWORD"],
+      "values_redacted": true
+    },
+    "openid_connect": {
+      "found": true,
+      "location": ".env",
+      "vars": [
+        "OPENID_CLIENT_ID",
+        "OPENID_CLIENT_SECRET",
+        "OPENID_ISSUER",
+        "OPENID_SESSION_SECRET",
+        "OPENID_SCOPE"
+      ],
+      "values_redacted": true
+    },
+    "e2e_test_users": {
+      "found": true,
+      "location": ".env",
+      "vars": ["SPEC27_TEST_USER_PASSWORD", "SPEC27_GA_TEST_USER_PASSWORD"],
+      "values_redacted": true,
+      "note": "E2E_USER_EMAIL and E2E_USER_PASSWORD not found in .env"
+    },
+    "realm_test_users": {
+      "found": true,
+      "location": "docker/keycloak/veqtoora-realm.json",
+      "users": [
+        "service-account-arish-backend-admin",
+        "admin@veqtoora.local",
+        "tenant-admin@test-org.local",
+        "rw-user@test-org.local",
+        "ro-user@test-org.local"
+      ]
+    }
+  },
+  "env_vars_found": [
+    "KEYCLOAK_DB_USER",
+    "KEYCLOAK_DB_PASSWORD",
+    "KEYCLOAK_BOOTSTRAP_ADMIN_USER",
+    "KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD",
+    "OPENID_CLIENT_ID",
+    "OPENID_CLIENT_SECRET",
+    "OPENID_ISSUER",
+    "OPENID_SESSION_SECRET",
+    "OPENID_SCOPE",
+    "SPEC27_TEST_USER_PASSWORD",
+    "SPEC27_GA_TEST_USER_PASSWORD"
+  ],
+  "keycloak_reachability": {
+    "localhost_8091": "NOT_REACHABLE",
+    "prod_dev5_vectura_ai": "NOT_REACHABLE",
+    "note": "Keycloak is not running locally or at the configured production URL"
+  },
+  "playwright_installed": {
+    "cli_version": "1.56.1",
+    "browsers_installed": false,
+    "missing_browser": "chromium_headless_shell-1194",
+    "error": "Executable doesn't exist at /home/gotcha/.cache/ms-playwright/chromium_headless_shell-1194/chrome-linux/headless_shell"
+  },
+  "test_result": {
+    "specs_targeted": [
+      "e2e/specs/ic11-lab-rbac-evaluation.spec.ts",
+      "e2e/specs/ic22-evaluation-lab-journey.spec.ts"
+    ],
+    "total_tests": 10,
+    "failed": 2,
+    "did_not_run": 8,
+    "passed": 0,
+    "failure_reason": "browserType.launch: Executable doesn't exist - Playwright browsers not installed",
+    "remediation_required": "npx playwright install"
+  },
+  "classification": "BLOCKED_ENVIRONMENT",
+  "blocking_issues": [
+    "Playwright browsers not installed (chromium_headless_shell-1194 missing)",
+    "Keycloak not reachable on localhost:8091 or prod URL",
+    "E2E_USER_EMAIL and E2E_USER_PASSWORD not set in .env (required by global-teardown.ts)"
+  ],
+  "search_paths_checked": [
+    ".env",
+    ".env.bak.*",
+    "docker-compose.yml",
+    "config/",
+    "docker/keycloak/veqtoora-realm.json",
+    "e2e/setup/*.ts",
+    "e2e/setup/*.js",
+    "playwright.config*"
+  ],
+  "no_credentials_printed": true,
+  "no_push_or_merge": true
+}

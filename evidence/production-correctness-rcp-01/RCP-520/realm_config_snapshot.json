@@ -1,0 +1,54 @@
+{
+  "task": "RCP-520",
+  "spec_version": "v1.3",
+  "branch": "fix/production-correctness-rcp-01",
+  "captured_at": "2026-11-13T00:00:00Z",
+  "source_file": "docker/keycloak/veqtoora-realm.json",
+  "keycloak_runtime_status": "running_http_302_on_root",
+  "keycloak_health_endpoint": "/health/ready returned 404 (endpoint not available in this Keycloak version/build)",
+  "realm_settings": {
+    "realm": "veqtoora",
+    "enabled": true,
+    "sslRequired": "none",
+    "loginTheme": "arish",
+    "registrationAllowed": false,
+    "loginWithEmailAllowed": true,
+    "duplicateEmailsAllowed": false,
+    "resetPasswordAllowed": true,
+    "editUsernameAllowed": false,
+    "bruteForceProtected": true
+  },
+  "proxy_and_issuer": {
+    "explicit_proxy_setting_in_realm_json": null,
+    "explicit_issuer_setting_in_realm_json": null,
+    "note": "No proxy or issuer fields present in veqtoora-realm.json. Issuer is derived at runtime from KEYCLOAK_FRONTEND_URL or request Host header. Proxy mode is controlled by KC_PROXY env var in docker-compose.yml, not in realm JSON."
+  },
+  "clients_summary": [
+    {
+      "clientId": "arish-web",
+      "publicClient": true,
+      "redirectUris": [
+        "http://localhost:3000/*",
+        "http://localhost:8091/*",
+        "${ARISH_PUBLIC_URL:http://localhost:3000}/*"
+      ],
+      "pkce": "S256"
+    },
+    {
+      "clientId": "arish-backend-admin",
+      "publicClient": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "redirectUris": ["${ARISH_PUBLIC_URL:http://localhost:3000}/oauth/openid/callback*"],
+      "pkce": "S256"
+    }
+  ],
+  "existing_patch_reference": {
+    "file": "docs/implementation/project-twin/Full commercial/CORE_ENGINE_2_8/RAG and GrapgRAG fixes/reports/Production_Closure/P50R_REALM_PATCH.json",
+    "operation": "replace /sslRequired from 'none' to 'external'",
+    "status": "not_applied"
+  },
+  "classification": "BLOCKED_AUTHORITY",
+  "blocking_authority": "KEYCLOAK_REALM_WRITE not granted",
+  "mutation_performed": false
+}

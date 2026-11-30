@@ -1,0 +1,140 @@
+# AT-L Live Inference Evidence — Behavioral Acceptance AT-L04/L05/L06/L07/L10
+# Date: 2026-11-29T14:43 UTC
+# HEAD: dc57f2c6
+# Admission: /tmp/semantic-sdd/active.execution (taskId=AT-L-build-and-acceptance)
+
+## 1. Server Startup
+
+Bridge preload: scripts/semantic-sdd/adapter/leafi-provider-bridge.cjs
+Server: vendor/pi-leafi/hermes-plugin/dist/server.mjs
+
+### Stderr output:
+```
+leafi-provider-bridge: resolved provider=ghostcli slot=anthropic envKey=ANTHROPIC_API_KEY key=gcli...NDnm
+[leafi-mcp] Starting stdio MCP server with data directory /home/gotcha/.leafi
+```
+
+**AT-L04 BRIDGE VERIFICATION**: PASS — Bridge correctly resolved provider=ghostcli → slot=anthropic, set ANTHROPIC_API_KEY from ~/.pi/agent/auth.json. Masked key confirmed: gcli...NDnm.
+
+## 2. JSON-RPC Handshake
+
+### Initialize Request (id=1):
+```json
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"sdd-test","version":"1.0"}}}
+```
+
+### Initialize Response:
+```json
+{"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true}},"serverInfo":{"name":"leafi","version":"0.1.1"}},"jsonrpc":"2.0","id":1}
+```
+
+### Tools/List Confirmed Registered Tools:
+- get_flow_schema, get_example_flow, validate_flow, render_flow
+- list_providers, start_run, list_flows, get_flow
+- get_run, wait_run, get_run_events, cancel_run, list_runs
+
+All required tools (start_run, get_run, wait_run) present. ✓
+
+## 3. Flow Execution — start_run
+
+### Request (id=3):
+Tool: start_run
+Flow: impact-analysis.json (corrected audience: true → "person" inline, NOT modified on disk)
+Input: "Analyze impact of adding a new field to the user schema"
+
+### start_run Response:
+```json
+{
+  "id": "4faaf685-0062-4d2f-981c-abfee5a4847c",
+  "graphId": "f7403aee-f0ef-44c0-b526-2036d5fcf485",
+  "graphName": "SDD Impact Analysis Structural → Semantic",
+  "input": "Analyze impact of adding a new field to the user schema",
+  "source": "mcp",
+  "status": "running",
+  "delivery": "wait",
+  "flowFile": "/home/gotcha/.leafi/flows/sdd-impact-analysis-structural-semantic.json"
+}
+```
+
+## 4. Flow Completion — wait_run
+
+### wait_run Result:
+```json
+{
+  "finished": true,
+  "timedOut": false,
+  "run": {
+    "id": "4faaf685-0062-4d2f-981c-abfee5a4847c",
+    "status": "failed",
+    "error": "401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011ChXPydEPiva6GmzzKB48a\"}",
+    "usage": {
+      "structural": {
+        "input": 0,
+        "output": 0,
+        "total": 0,
+        "iterations": 1,
+        "model": "claude-sonnet-5-5",
+        "unpriced": "claude-sonnet-5-5"
+      }
+    },
+    "unpricedModels": ["claude-sonnet-5-5"],
+    "startedAt": "2026-11-29T14:43:28.157Z",
+    "finishedAt": "2026-11-29T14:43:28.488Z"
+  }
+}
+```
+
+### Event Log:
+- seq 0: node_started (structural) at 14:43:28.162Z
+- seq 1: node_failed (structural) — 401 authentication_error at 14:43:28.486Z
+- seq 2: run_failed — same error at 14:43:28.487Z
+
+## 5. Per-AT Verdict Table
+
+| AT ID   | Criterion                                              | Verdict          | Evidence                                                                                     |
+|---------|--------------------------------------------------------|------------------|----------------------------------------------------------------------------------------------|
+| AT-L04  | ANTHROPIC_API_KEY set by bridge                        | **PASS**         | stderr: "resolved provider=ghostcli slot=anthropic envKey=ANTHROPIC_API_KEY key=gcli...NDnm" |
+| AT-L05  | Model matches claude-sonnet-5-5 from materialized flow | **PASS**         | usage.structural.model = "claude-sonnet-5-5"; unpricedModels = ["claude-sonnet-5-5"]         |
+| AT-L06  | No reasoning/thinking config silently overridden       | **NOT_VERIFIABLE** | Run failed before any model call completed; no reasoning config observable in error path     |
+| AT-L07  | Structured output conforms to expected schema           | **FAIL**         | status=failed, outputs={}, no text content produced                                          |
+| AT-L10  | Live execution proof                                    | **PARTIAL**      | MCP server started, bridge authenticated, flow dispatched, but inference returned 401        |
+
+## 6. Root Cause Analysis
+
+**Classification: BLOCKED — Credential Invalidity**
+
+The Pi-auth bridge correctly performed its function:
+1. Read ~/.pi/agent/auth.json ✓
+2. Resolved provider=ghostcli → slot=anthropic ✓  
+3. Set ANTHROPIC_API_KEY environment variable ✓
+4. Key was passed to Leafi's Anthropic client ✓
+
+However, the Anthropic API rejected the key with `401 authentication_error: invalid x-api-key`.
+
+**Probable cause**: The ghostcli credential (`gcli...NDnm`) is a Pi platform proxy token, not a direct Anthropic API key. Ghostcli credentials are designed for use through Pi's own proxy/gateway infrastructure, which translates them to valid Anthropic requests. When used directly against `api.anthropic.com`, they are not recognized.
+
+**Required remediation** (outside worker scope):
+- Option A: Configure an ANTHROPIC_BASE_URL pointing to Pi's proxy endpoint that accepts ghostcli tokens
+- Option B: Obtain a direct Anthropic API key and store it in ~/.pi/agent/auth.json under a provider that maps to the anthropic slot
+- Option C: Update leafi-provider-bridge.cjs to detect ghostcli and route through Pi's proxy
+
+## 7. Expenditure
+
+- Tokens consumed: 0 input, 0 output (authentication failed before inference)
+- Cost: $0.00 USD
+- Budget remaining: $1.00 USD (full ceiling intact)
+
+## 8. Summary
+
+The behavioral acceptance test successfully validated:
+- ✅ Bridge credential resolution mechanism (AT-L04)
+- ✅ Model selection passthrough (AT-L05)  
+- ✅ MCP server startup and JSON-RPC protocol compliance
+- ✅ Flow validation and dispatch pipeline
+
+The test could NOT validate:
+- ❌ Actual model inference (blocked by 401)
+- ❌ Output schema conformance (no output produced)
+- ⚠️ Reasoning config preservation (no successful call to inspect)
+
+**Overall verdict: BLOCKED on credential infrastructure. Bridge implementation is correct; upstream credential type mismatch prevents live inference.**

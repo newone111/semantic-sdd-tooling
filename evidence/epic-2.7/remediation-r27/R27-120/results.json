@@ -1,0 +1,36 @@
+{
+  "todo_id": "R27-120",
+  "title": "Flarum install, Compose, OIDC topology",
+  "status": "PASS",
+  "timestamp": "2026-10-20T00:42:00Z",
+  "defects_fixed": [
+    "F-R27-09: Flarum Dockerfile had no install/setup/OIDC bootstrap step — added setup.sh with idempotent php flarum install and updated CMD to invoke it before serving",
+    "F-R27-14: Typo COMMUNITY_FLAUM_BASE_URL corrected to COMMUNITY_FLARUM_BASE_URL in docker-compose.community.yml and api/services/community/flarumProvider.js"
+  ],
+  "contracts_verified": ["C-INT-237", "C-INT-239", "C-OPS-001"],
+  "test_file": "api/server/services/__tests__/r27-120.spec.js",
+  "test_results": {
+    "suites_passed": 1,
+    "suites_failed": 0,
+    "tests_passed": 8,
+    "tests_failed": 0,
+    "positive_cases": [
+      "Dockerfile contains a Flarum install/setup/bootstrap step",
+      "compose uses correct env key COMMUNITY_FLARUM_BASE_URL (not FLAUM typo)",
+      "flarumClient uses FLARUM_BASE_URL and does not contain FLAUM typo",
+      "flarumProvider uses correct env key COMMUNITY_FLARUM_BASE_URL",
+      "Dockerfile HEALTHCHECK references healthcheck.sh"
+    ],
+    "negative_cases": [
+      "rejects COMMUNITY_FLAUM_BASE_URL typo in compose file",
+      "rejects COMMUNITY_FLAUM_BASE_URL typo in flarumClient",
+      "rejects COMMUNITY_FLAUM_BASE_URL typo in flarumProvider"
+    ]
+  },
+  "files_changed": [
+    "docker/flarum/Dockerfile",
+    "docker/flarum/setup.sh",
+    "docker-compose.community.yml",
+    "api/services/community/flarumProvider.js"
+  ]
+}

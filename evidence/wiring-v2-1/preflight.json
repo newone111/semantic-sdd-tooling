@@ -1,0 +1,32 @@
+{
+  "spec_id": "ARISH-WIR-02",
+  "spec_version": "2.1",
+  "baseline_sha": "c9b5b7cb6146e22c5465e0c0eaf977144b131400",
+  "branch": "fix/wiring-v2-1-atomic",
+  "remote": "https://github.com/newone111/Arish-v5.git",
+  "recorded_utc": "2026-11-12T18:30:00Z",
+  "working_tree_clean_except": [
+    "docs/implementation/project-twin/Full commercial/CORE_ENGINE_2_8/RAG and GrapgRAG fixes/SPEC_ARISH_V5_SYSTEM_WIRING_CORRECTNESS_REMEDIATION_v2_1_ATOMIC_CONTINUOUS.md",
+    "docs/implementation/project-twin/Full commercial/CORE_ENGINE_2_8/RAG and GrapgRAG fixes/reports/Muse/",
+    "docs/implementation/project-twin/Full commercial/CORE_ENGINE_2_8/RAG and GrapgRAG fixes/reports/Opus/"
+  ],
+  "submodules": [],
+  "containers_snapshot": {
+    "arish-api": "Up 2 days (healthy)",
+    "arish-falkordb": "falkordb/falkordb:v4.20.2 Up 2 days (healthy)",
+    "arish-redis": "valkey/valkey:8-alpine Up 3 days (healthy)",
+    "arish_keycloak": "quay.io/keycloak/keycloak:26.7.4 Up 3 days (healthy)",
+    "chat-mongodb": "mongo:8.2.12 Up 3 days (healthy)",
+    "arish-minio": "minio/minio:RELEASE.2025-09-07T16-13-09Z Up 3 days (healthy)"
+  },
+  "approval_status": "SPEC_APPROVED_BY_USER",
+  "restricted_operations_blocked": [
+    "DEV_BUILD",
+    "DEV_RECREATE",
+    "KEYCLOAK_REALM_WRITE",
+    "SECRET_ROTATION",
+    "DEV_TEST_GRAPH_WRITE",
+    "REMOTE_PUSH",
+    "REMOTE_MERGE"
+  ]
+}

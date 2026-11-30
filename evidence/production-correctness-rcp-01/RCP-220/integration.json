@@ -1,0 +1,26 @@
+{
+  "rcp": "RCP-220",
+  "title": "End-to-End Retrieval Option Fidelity — Integration Verification",
+  "timestamp": "2026-11-13T00:06:00Z",
+  "branch": "fix/production-correctness-rcp-01",
+  "chain_verified": {
+    "memory-engine_canonical_query_proxy": "PASS — all 5 options (filters, document_ids, lexical, rerank, as_of) included in delegated JSON",
+    "rag-service_query_request_model": "PASS — QueryRequest accepts filters, document_ids, lexical, as_of; rerank accepts bool|None",
+    "rag-service_retriever_forwarding": "PASS — doc_ids forwarded as doc_ids param; as_of parsed to epoch ms and forwarded as as_of_ms; rerank resolved from None to default"
+  },
+  "regression_tests": {
+    "test_p03c_canonical": {"total": 14, "passed": 14, "failed": 0},
+    "test_rcp220_option_fidelity": {"total": 10, "passed": 10, "failed": 0}
+  },
+  "changed_files": [
+    "memory-engine/app/routers/canonical_query.py",
+    "rag-service/app/routers/query.py",
+    "memory-engine/tests/test_rcp220_option_fidelity.py"
+  ],
+  "evidence_files": [
+    "evidence/production-correctness-rcp-01/RCP-220/pre.json",
+    "evidence/production-correctness-rcp-01/RCP-220/post.json",
+    "evidence/production-correctness-rcp-01/RCP-220/integration.json"
+  ],
+  "status": "COMPLETE"
+}

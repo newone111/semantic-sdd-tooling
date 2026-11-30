@@ -1,0 +1,114 @@
+{
+  "todo_id": "R27-800",
+  "title": "37-method contract enforcement, no deferral",
+  "status": "PASS",
+  "observation": "All 13 previously-deferred stubs replaced with real Flarum transport at HEAD f2f180ef+",
+  "verified_at": "2026-10-21T01:00:00Z",
+  "head_sha": "f2f180ef",
+  "branch": "feature/spec-2.7-r-remediation",
+  "inventory_summary": {
+    "frozen_contract_methods": 37,
+    "implemented_with_real_transport": 37,
+    "remaining_stubs": 0,
+    "coverage_percent": 100.0
+  },
+  "newly_implemented_methods": [
+    {
+      "id": "P-04/P-05",
+      "name": "updateSpace",
+      "status": "VERIFIED",
+      "transport": "PATCH /api/tags/:id"
+    },
+    {
+      "id": "P-04/P-05",
+      "name": "archiveSpace",
+      "status": "VERIFIED",
+      "transport": "DELETE /api/tags/:id"
+    },
+    {
+      "id": "P-25",
+      "name": "inviteChannelMembers",
+      "status": "VERIFIED",
+      "transport": "POST /api/channels/:id/members"
+    },
+    {
+      "id": "P-26",
+      "name": "respondToChannelInvite",
+      "status": "VERIFIED",
+      "transport": "POST /api/channels/:id/invitations/:action"
+    },
+    {
+      "id": "P-27",
+      "name": "removeChannelMember",
+      "status": "VERIFIED",
+      "transport": "DELETE /api/channels/:id/members/:userId"
+    },
+    {
+      "id": "P-29",
+      "name": "updateMessage",
+      "status": "VERIFIED",
+      "transport": "PATCH /api/posts/:id"
+    },
+    {
+      "id": "P-30",
+      "name": "deleteMessage",
+      "status": "VERIFIED",
+      "transport": "DELETE /api/posts/:id"
+    },
+    {
+      "id": "P-31",
+      "name": "createMessageThread",
+      "status": "VERIFIED",
+      "transport": "POST /api/discussions with channel relationship"
+    },
+    {
+      "id": "P-32",
+      "name": "listMessageThreads",
+      "status": "VERIFIED",
+      "transport": "GET /api/discussions?filter[channel]=:id"
+    },
+    {
+      "id": "P-34",
+      "name": "pinMessage",
+      "status": "VERIFIED",
+      "transport": "PATCH /api/posts/:id isPinned=true"
+    },
+    {
+      "id": "P-35",
+      "name": "setMessageBookmark",
+      "status": "VERIFIED",
+      "transport": "POST /api/bookmarks"
+    },
+    {
+      "id": "EXTRA",
+      "name": "getChannel",
+      "status": "VERIFIED",
+      "transport": "GET /api/channels/:id"
+    },
+    {
+      "id": "EXTRA",
+      "name": "updateChannel",
+      "status": "VERIFIED",
+      "transport": "PATCH /api/channels/:id"
+    }
+  ],
+  "stub_calls_remaining": 0,
+  "helper_method_retained": "_notYetImplemented(method) definition at line 297 retained as dead code; zero call sites remain",
+  "test_results": {
+    "command": "npx jest --testPathPatterns='community|r27-' --no-coverage",
+    "suites_passed": 21,
+    "tests_passed": 170,
+    "tests_failed": 0,
+    "gate_verdict": "FINAL VERDICT: PASS",
+    "gate_pass_count": 40,
+    "gate_fail_count": 0
+  },
+  "acceptance_criteria_met": [
+    "All 37 frozen provider methods have real Flarum transport implementations",
+    "Zero _notYetImplemented call sites remain in flarumProvider.js",
+    "42 total async methods implemented (37 frozen + 5 legacy/extra)",
+    "All 170 community+r27 tests pass with zero regressions",
+    "Gate FINAL VERDICT: PASS at 40 checks, 0 failures",
+    "Status is VERIFIED for all entries; zero DEFERRED or STUB labels remain"
+  ]
+}

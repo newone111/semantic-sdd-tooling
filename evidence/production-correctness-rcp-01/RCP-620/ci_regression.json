@@ -1,0 +1,102 @@
+{
+  "rcp": "RCP-620",
+  "spec": "ARISH-RCP-01 v1.3",
+  "branch": "fix/production-correctness-rcp-01",
+  "timestamp": "2026-11-13T00:10:00Z",
+  "classification": "PARTIAL",
+  "tasks_verified": [
+    {
+      "rcp": "RCP-210",
+      "title": "Multi-Collection Delegation",
+      "tests_run": 34,
+      "status": "PASS",
+      "evidence_file": "evidence/production-correctness-rcp-01/RCP-210/post.json"
+    },
+    {
+      "rcp": "RCP-220",
+      "title": "End-to-End Retrieval Option Fidelity",
+      "tests_run": 24,
+      "status": "PASS",
+      "evidence_file": "evidence/production-correctness-rcp-01/RCP-220/post.json"
+    },
+    {
+      "rcp": "RCP-310",
+      "title": "Evaluation Lab Frontend Integration",
+      "tests_run": null,
+      "build_passed": true,
+      "status": "PASS",
+      "evidence_file": "evidence/production-correctness-rcp-01/RCP-310/post.json"
+    },
+    {
+      "rcp": "RCP-320",
+      "title": "Benchmark Job Consumer Ownership",
+      "tests_run": 16,
+      "status": "PASS",
+      "evidence_file": "evidence/production-correctness-rcp-01/RCP-320/post.json"
+    },
+    {
+      "rcp": "RCP-330",
+      "title": "Benchmark Authorization Hardening",
+      "tests_run": 20,
+      "status": "PASS",
+      "evidence_file": "evidence/production-correctness-rcp-01/RCP-330/post.json"
+    },
+    {
+      "rcp": "RCP-410",
+      "title": "Archive Job Failure Truthfulness",
+      "tests_run": 11,
+      "status": "PASS",
+      "evidence_file": "evidence/production-correctness-rcp-01/RCP-410/post.json"
+    },
+    {
+      "rcp": "RCP-420",
+      "title": "Worker Availability and Readiness",
+      "tests_run": null,
+      "health_contract_verified": true,
+      "status": "PASS",
+      "evidence_file": "evidence/production-correctness-rcp-01/RCP-420/post.json"
+    },
+    {
+      "rcp": "RCP-430",
+      "title": "Per-Operation Embedding Provenance",
+      "tests_run": 53,
+      "status": "PASS",
+      "evidence_file": "evidence/production-correctness-rcp-01/RCP-430/post.json"
+    },
+    {
+      "rcp": "RCP-510",
+      "title": "RAG Service Token Audience and Trust",
+      "tests_run": null,
+      "aud_iss_enforcement_verified": true,
+      "status": "PASS",
+      "evidence_file": "evidence/production-correctness-rcp-01/RCP-510/post.json"
+    }
+  ],
+  "cross_task_seams_verified": [
+    {
+      "seam": "canonical_query.py ↔ retriever.py",
+      "options_checked": ["filters", "document_ids", "rerank", "lexical", "as_of"],
+      "status": "CONSISTENT"
+    },
+    {
+      "seam": "benchmark.py ↔ EvaluationLab.tsx",
+      "endpoints_checked": ["cancel", "resume", "review"],
+      "auth_headers": "X-Verified-Actor-Id / X-Verified-Is-Admin",
+      "status": "CONSISTENT"
+    },
+    {
+      "seam": "internalAuth.js audience/issuer",
+      "expected_aud": "rag-api",
+      "expected_iss": "arish-api",
+      "status": "CONSISTENT"
+    }
+  ],
+  "blocked_runtime_items": [
+    { "item": "IC-11", "blocker": "BLOCKED_ENVIRONMENT" },
+    { "item": "IC-22", "blocker": "BLOCKED_ENVIRONMENT" },
+    { "item": "IC-17", "blocker": "BLOCKED_AUTHORITY" },
+    { "item": "IC-18", "blocker": "BLOCKED_AUTHORITY" }
+  ],
+  "fabrication_detected": false,
+  "total_tests_across_tasks": 158
+}

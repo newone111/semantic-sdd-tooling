@@ -1,0 +1,568 @@
+[2026-11-29T16:49:56.769Z] === Z09/Z13/Z14 RUNTIME INTEGRATION TEST START ===
+[2026-11-29T16:49:56.772Z] STATE_DIR: /tmp/semantic-sdd
+[2026-11-29T16:49:56.772Z] REPO_ROOT: /home/gotcha/repos/worktrees/semantic-sdd-integration
+[2026-11-29T16:49:56.773Z] TRANSPORT: deterministic
+[2026-11-29T16:49:56.782Z] HEAD: 2757e4bc9ba345a963836a28f7af8973a7c52769
+[2026-11-29T16:49:56.782Z] Z13_CHECK: Verifying F45/F46 admission enforcement wiring
+[2026-11-29T16:49:56.782Z] Z13_PASS: All F45/F46 enforcement hooks verified
+[2026-11-29T16:49:56.782Z] Z13_ADMISSION_STATE: ACTIVE at /tmp/semantic-sdd/active.execution
+[2026-11-29T16:49:56.783Z] Z14_CHECK: Verifying supervisor lifecycle and state persistence
+[2026-11-29T16:49:56.783Z] Z14_PASS: All supervisor state artifacts present
+[2026-11-29T16:49:56.783Z] Z14_RECOVERY: status=true init=true idempotent=true
+[2026-11-29T16:49:56.783Z] MCP_SERVER_START: Launching pi-mcp-server.mjs with deterministic transport
+[2026-11-29T16:49:57.409Z] [MCP-STDERR] [leafi-mcp] [pi-backed] Starting stdio MCP server (model factory: PiModelFactory)
+[2026-11-29T16:49:58.789Z] MCP_SERVER_READY: Server process running
+[2026-11-29T16:49:58.799Z] MCP_INIT: OK — {"name":"leafi","version":"0.1.1"}
+[2026-11-29T16:49:58.811Z] MCP_TOOLS: 13 tools registered: get_flow_schema, get_example_flow, validate_flow, render_flow, list_providers, start_run, list_flows, get_flow, get_run, wait_run, get_run_events, cancel_run, list_runs
+[2026-11-29T16:49:58.812Z] FLOW_START: continuous-remediation.json (2 nodes)
+[2026-11-29T16:49:58.828Z] FLOW_RUN_STARTED: continuous-remediation.json runId=7e7ed362-0648-45ff-92cf-2fe130f2a103 delivery=wait
+[2026-11-29T16:49:58.841Z] FLOW_COMPLETE: continuous-remediation.json status=unknown nodes=3
+[2026-11-29T16:49:58.842Z] FLOW_START: final-independent-verification.json (2 nodes)
+[2026-11-29T16:49:58.848Z] FLOW_RUN_STARTED: final-independent-verification.json runId=55ee5247-c405-45f5-9aa3-6bdc8144a198 delivery=wait
+[2026-11-29T16:49:58.856Z] FLOW_COMPLETE: final-independent-verification.json status=unknown nodes=3
+[2026-11-29T16:49:58.856Z] FLOW_START: impact-analysis.json (2 nodes)
+[2026-11-29T16:49:58.862Z] FLOW_RUN_STARTED: impact-analysis.json runId=fffa91e8-0dea-4d5f-afa6-3ff74c24e820 delivery=wait
+[2026-11-29T16:49:58.869Z] FLOW_COMPLETE: impact-analysis.json status=unknown nodes=3
+[2026-11-29T16:49:58.869Z] FLOW_START: implementation-audit.json (2 nodes)
+[2026-11-29T16:49:58.874Z] FLOW_RUN_STARTED: implementation-audit.json runId=2ed7bd16-fcd8-4981-aee8-14f47fdca014 delivery=wait
+[2026-11-29T16:49:58.879Z] FLOW_COMPLETE: implementation-audit.json status=unknown nodes=3
+[2026-11-29T16:49:58.880Z] FLOW_START: requirements-preservation.json (2 nodes)
+[2026-11-29T16:49:58.886Z] FLOW_RUN_STARTED: requirements-preservation.json runId=38075b79-f854-48f3-9c01-2bf471d8e280 delivery=wait
+[2026-11-29T16:49:58.890Z] FLOW_COMPLETE: requirements-preservation.json status=unknown nodes=3
+[2026-11-29T16:49:58.890Z] FLOW_START: spec-author-audit-repair.json (3 nodes)
+[2026-11-29T16:49:58.895Z] FLOW_RUN_STARTED: spec-author-audit-repair.json runId=a94c92ce-9530-4880-8fae-d7b15c537152 delivery=wait
+[2026-11-29T16:49:58.903Z] FLOW_COMPLETE: spec-author-audit-repair.json status=unknown nodes=3
+[2026-11-29T16:49:59.904Z] MCP_SERVER_STOPPED
+[2026-11-29T16:49:59.904Z] ZERO_CONSUMPTION_CHECK: Verifying deterministic transport was used throughout
+[2026-11-29T16:49:59.905Z] MECHANICAL_ZERO_CONSUMPTION_PROOF: VERIFIED
+[2026-11-29T16:49:59.905Z] === SUMMARY ===
+[2026-11-29T16:49:59.905Z] Z13 (F45/F46 Admission): PASS
+[2026-11-29T16:49:59.905Z] Z14 (Supervisor Lifecycle): PASS
+[2026-11-29T16:49:59.905Z] Zero Consumption: VERIFIED
+[2026-11-29T16:49:59.905Z] Flow continuous-remediation.json: unknown (runId=7e7ed362-0648-45ff-92cf-2fe130f2a103)
+[2026-11-29T16:49:59.905Z] Flow final-independent-verification.json: unknown (runId=55ee5247-c405-45f5-9aa3-6bdc8144a198)
+[2026-11-29T16:49:59.905Z] Flow impact-analysis.json: unknown (runId=fffa91e8-0dea-4d5f-afa6-3ff74c24e820)
+[2026-11-29T16:49:59.905Z] Flow implementation-audit.json: unknown (runId=2ed7bd16-fcd8-4981-aee8-14f47fdca014)
+[2026-11-29T16:49:59.905Z] Flow requirements-preservation.json: unknown (runId=38075b79-f854-48f3-9c01-2bf471d8e280)
+[2026-11-29T16:49:59.905Z] Flow spec-author-audit-repair.json: unknown (runId=a94c92ce-9530-4880-8fae-d7b15c537152)
+
+{
+  "timestamp": "2026-11-29T16:49:59.905Z",
+  "head": "2757e4bc9ba345a963836a28f7af8973a7c52769",
+  "z13": {
+    "z13": "PASS",
+    "checks": {
+      "sdd_admit_registered": true,
+      "sdd_release_registered": true,
+      "sdd_verify_registered": true,
+      "tool_call_hook": true,
+      "evaluateDispatch_called": true,
+      "evaluateCompletion_called": true,
+      "active_execution_checked": true,
+      "session_start_handler": true
+    },
+    "admissionActive": true,
+    "failedChecks": []
+  },
+  "z14": {
+    "z14": "PASS",
+    "checks": {
+      "state_dir_exists": true,
+      "approved_spec_digest": true,
+      "evidence_dir": true,
+      "runs_dir": true,
+      "tasks_dir": true,
+      "admission_lock": true,
+      "phase_state": true,
+      "active_execution": true
+    },
+    "recoveryChecks": {
+      "cmd_status": true,
+      "cmd_init": true,
+      "state_dir_ref": true,
+      "idempotent_init": true
+    },
+    "failedChecks": []
+  },
+  "zeroConsumption": {
+    "zeroConsumption": "VERIFIED",
+    "proof": {
+      "transport_env": "deterministic",
+      "is_deterministic": true,
+      "no_http_in_adapter": true,
+      "deterministic_branch_present": true,
+      "deterministic_invoke_called": true
+    }
+  },
+  "flows": [
+    {
+      "flow": "continuous-remediation.json",
+      "status": "unknown",
+      "runId": "7e7ed362-0648-45ff-92cf-2fe130f2a103",
+      "nodeCount": 2,
+      "nodeResults": [
+        {
+          "seq": 0,
+          "type": "node_started",
+          "nodeId": "diagnose",
+          "label": "Remediation Diagnoser",
+          "at": "2026-11-29T16:49:58.832Z"
+        },
+        {
+          "seq": 1,
+          "type": "node_failed",
+          "nodeId": "diagnose",
+          "label": "Remediation Diagnoser",
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "at": "2026-11-29T16:49:58.835Z"
+        },
+        {
+          "seq": 2,
+          "type": "run_failed",
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "at": "2026-11-29T16:49:58.836Z"
+        }
+      ],
+      "raw": {
+        "finished": true,
+        "timedOut": false,
+        "nextSeq": 3,
+        "events": [
+          {
+            "seq": 0,
+            "type": "node_started",
+            "nodeId": "diagnose",
+            "label": "Remediation Diagnoser",
+            "at": "2026-11-29T16:49:58.832Z"
+          },
+          {
+            "seq": 1,
+            "type": "node_failed",
+            "nodeId": "diagnose",
+            "label": "Remediation Diagnoser",
+            "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+            "at": "2026-11-29T16:49:58.835Z"
+          },
+          {
+            "seq": 2,
+            "type": "run_failed",
+            "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+            "at": "2026-11-29T16:49:58.836Z"
+          }
+        ],
+        "run": {
+          "id": "7e7ed362-0648-45ff-92cf-2fe130f2a103",
+          "graphId": "887adcbc-e08a-4479-addb-2aceb3ab7301",
+          "graphName": "SDD Continuous Remediation Diagnose → Plan",
+          "input": "{\"test\":true,\"flowName\":\"continuous-remediation.json\"}",
+          "source": "mcp",
+          "status": "failed",
+          "outputs": {},
+          "startedAt": "2026-11-29T16:49:58.824Z",
+          "jobs": [],
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "finishedAt": "2026-11-29T16:49:58.836Z"
+        }
+      }
+    },
+    {
+      "flow": "final-independent-verification.json",
+      "status": "unknown",
+      "runId": "55ee5247-c405-45f5-9aa3-6bdc8144a198",
+      "nodeCount": 2,
+      "nodeResults": [
+        {
+          "seq": 0,
+          "type": "node_started",
+          "nodeId": "replay-review",
+          "label": "Independent Replay Review",
+          "at": "2026-11-29T16:49:58.849Z"
+        },
+        {
+          "seq": 1,
+          "type": "node_failed",
+          "nodeId": "replay-review",
+          "label": "Independent Replay Review",
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "at": "2026-11-29T16:49:58.850Z"
+        },
+        {
+          "seq": 2,
+          "type": "run_failed",
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "at": "2026-11-29T16:49:58.850Z"
+        }
+      ],
+      "raw": {
+        "finished": true,
+        "timedOut": false,
+        "nextSeq": 3,
+        "events": [
+          {
+            "seq": 0,
+            "type": "node_started",
+            "nodeId": "replay-review",
+            "label": "Independent Replay Review",
+            "at": "2026-11-29T16:49:58.849Z"
+          },
+          {
+            "seq": 1,
+            "type": "node_failed",
+            "nodeId": "replay-review",
+            "label": "Independent Replay Review",
+            "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+            "at": "2026-11-29T16:49:58.850Z"
+          },
+          {
+            "seq": 2,
+            "type": "run_failed",
+            "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+            "at": "2026-11-29T16:49:58.850Z"
+          }
+        ],
+        "run": {
+          "id": "55ee5247-c405-45f5-9aa3-6bdc8144a198",
+          "graphId": "07648297-c050-47e1-863c-d056bc948af4",
+          "graphName": "SDD Final Independent Verification Replay → Closure",
+          "input": "{\"test\":true,\"flowName\":\"final-independent-verification.json\"}",
+          "source": "mcp",
+          "status": "failed",
+          "outputs": {},
+          "startedAt": "2026-11-29T16:49:58.846Z",
+          "jobs": [],
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "finishedAt": "2026-11-29T16:49:58.850Z"
+        }
+      }
+    },
+    {
+      "flow": "impact-analysis.json",
+      "status": "unknown",
+      "runId": "fffa91e8-0dea-4d5f-afa6-3ff74c24e820",
+      "nodeCount": 2,
+      "nodeResults": [
+        {
+          "seq": 0,
+          "type": "node_started",
+          "nodeId": "structural",
+          "label": "Structural Blast Radius",
+          "at": "2026-11-29T16:49:58.864Z"
+        },
+        {
+          "seq": 1,
+          "type": "node_failed",
+          "nodeId": "structural",
+          "label": "Structural Blast Radius",
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "at": "2026-11-29T16:49:58.865Z"
+        },
+        {
+          "seq": 2,
+          "type": "run_failed",
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "at": "2026-11-29T16:49:58.865Z"
+        }
+      ],
+      "raw": {
+        "finished": true,
+        "timedOut": false,
+        "nextSeq": 3,
+        "events": [
+          {
+            "seq": 0,
+            "type": "node_started",
+            "nodeId": "structural",
+            "label": "Structural Blast Radius",
+            "at": "2026-11-29T16:49:58.864Z"
+          },
+          {
+            "seq": 1,
+            "type": "node_failed",
+            "nodeId": "structural",
+            "label": "Structural Blast Radius",
+            "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+            "at": "2026-11-29T16:49:58.865Z"
+          },
+          {
+            "seq": 2,
+            "type": "run_failed",
+            "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+            "at": "2026-11-29T16:49:58.865Z"
+          }
+        ],
+        "run": {
+          "id": "fffa91e8-0dea-4d5f-afa6-3ff74c24e820",
+          "graphId": "28f75eb1-bd7a-4ba8-ad9c-91023580cdb1",
+          "graphName": "SDD Impact Analysis Structural → Semantic",
+          "input": "{\"test\":true,\"flowName\":\"impact-analysis.json\"}",
+          "source": "mcp",
+          "status": "failed",
+          "outputs": {},
+          "startedAt": "2026-11-29T16:49:58.859Z",
+          "jobs": [],
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "finishedAt": "2026-11-29T16:49:58.866Z"
+        }
+      }
+    },
+    {
+      "flow": "implementation-audit.json",
+      "status": "unknown",
+      "runId": "2ed7bd16-fcd8-4981-aee8-14f47fdca014",
+      "nodeCount": 2,
+      "nodeResults": [
+        {
+          "seq": 0,
+          "type": "node_started",
+          "nodeId": "inspect",
+          "label": "Implementation Inspector",
+          "at": "2026-11-29T16:49:58.875Z"
+        },
+        {
+          "seq": 1,
+          "type": "node_failed",
+          "nodeId": "inspect",
+          "label": "Implementation Inspector",
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "at": "2026-11-29T16:49:58.875Z"
+        },
+        {
+          "seq": 2,
+          "type": "run_failed",
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "at": "2026-11-29T16:49:58.875Z"
+        }
+      ],
+      "raw": {
+        "finished": true,
+        "timedOut": false,
+        "nextSeq": 3,
+        "events": [
+          {
+            "seq": 0,
+            "type": "node_started",
+            "nodeId": "inspect",
+            "label": "Implementation Inspector",
+            "at": "2026-11-29T16:49:58.875Z"
+          },
+          {
+            "seq": 1,
+            "type": "node_failed",
+            "nodeId": "inspect",
+            "label": "Implementation Inspector",
+            "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+            "at": "2026-11-29T16:49:58.875Z"
+          },
+          {
+            "seq": 2,
+            "type": "run_failed",
+            "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+            "at": "2026-11-29T16:49:58.875Z"
+          }
+        ],
+        "run": {
+          "id": "2ed7bd16-fcd8-4981-aee8-14f47fdca014",
+          "graphId": "94183e76-a894-41fa-a3c5-780362d1c69e",
+          "graphName": "SDD Implementation Audit → Challenge",
+          "input": "{\"test\":true,\"flowName\":\"implementation-audit.json\"}",
+          "source": "mcp",
+          "status": "failed",
+          "outputs": {},
+          "startedAt": "2026-11-29T16:49:58.872Z",
+          "jobs": [],
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "finishedAt": "2026-11-29T16:49:58.876Z"
+        }
+      }
+    },
+    {
+      "flow": "requirements-preservation.json",
+      "status": "unknown",
+      "runId": "38075b79-f854-48f3-9c01-2bf471d8e280",
+      "nodeCount": 2,
+      "nodeResults": [
+        {
+          "seq": 0,
+          "type": "node_started",
+          "nodeId": "compare",
+          "label": "Requirements Comparator",
+          "at": "2026-11-29T16:49:58.887Z"
+        },
+        {
+          "seq": 1,
+          "type": "node_failed",
+          "nodeId": "compare",
+          "label": "Requirements Comparator",
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "at": "2026-11-29T16:49:58.887Z"
+        },
+        {
+          "seq": 2,
+          "type": "run_failed",
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "at": "2026-11-29T16:49:58.888Z"
+        }
+      ],
+      "raw": {
+        "finished": true,
+        "timedOut": false,
+        "nextSeq": 3,
+        "events": [
+          {
+            "seq": 0,
+            "type": "node_started",
+            "nodeId": "compare",
+            "label": "Requirements Comparator",
+            "at": "2026-11-29T16:49:58.887Z"
+          },
+          {
+            "seq": 1,
+            "type": "node_failed",
+            "nodeId": "compare",
+            "label": "Requirements Comparator",
+            "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+            "at": "2026-11-29T16:49:58.887Z"
+          },
+          {
+            "seq": 2,
+            "type": "run_failed",
+            "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+            "at": "2026-11-29T16:49:58.888Z"
+          }
+        ],
+        "run": {
+          "id": "38075b79-f854-48f3-9c01-2bf471d8e280",
+          "graphId": "415ce23d-c0c1-4078-a33e-aaabe3a439b5",
+          "graphName": "SDD Requirements Preservation Compare → Review",
+          "input": "{\"test\":true,\"flowName\":\"requirements-preservation.json\"}",
+          "source": "mcp",
+          "status": "failed",
+          "outputs": {},
+          "startedAt": "2026-11-29T16:49:58.884Z",
+          "jobs": [],
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "finishedAt": "2026-11-29T16:49:58.888Z"
+        }
+      }
+    },
+    {
+      "flow": "spec-author-audit-repair.json",
+      "status": "unknown",
+      "runId": "a94c92ce-9530-4880-8fae-d7b15c537152",
+      "nodeCount": 3,
+      "nodeResults": [
+        {
+          "seq": 0,
+          "type": "node_started",
+          "nodeId": "author",
+          "label": "SPEC Author",
+          "at": "2026-11-29T16:49:58.897Z"
+        },
+        {
+          "seq": 1,
+          "type": "node_failed",
+          "nodeId": "author",
+          "label": "SPEC Author",
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "at": "2026-11-29T16:49:58.899Z"
+        },
+        {
+          "seq": 2,
+          "type": "run_failed",
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "at": "2026-11-29T16:49:58.900Z"
+        }
+      ],
+      "raw": {
+        "finished": true,
+        "timedOut": false,
+        "nextSeq": 3,
+        "events": [
+          {
+            "seq": 0,
+            "type": "node_started",
+            "nodeId": "author",
+            "label": "SPEC Author",
+            "at": "2026-11-29T16:49:58.897Z"
+          },
+          {
+            "seq": 1,
+            "type": "node_failed",
+            "nodeId": "author",
+            "label": "SPEC Author",
+            "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+            "at": "2026-11-29T16:49:58.899Z"
+          },
+          {
+            "seq": 2,
+            "type": "run_failed",
+            "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+            "at": "2026-11-29T16:49:58.900Z"
+          }
+        ],
+        "run": {
+          "id": "a94c92ce-9530-4880-8fae-d7b15c537152",
+          "graphId": "5ae98899-de1f-40a1-a658-5589a346c0fb",
+          "graphName": "SDD Spec Author → Audit → Repair",
+          "input": "{\"test\":true,\"flowName\":\"spec-author-audit-repair.json\"}",
+          "source": "mcp",
+          "status": "failed",
+          "outputs": {},
+          "startedAt": "2026-11-29T16:49:58.893Z",
+          "jobs": [],
+          "error": "SDD config validation failed: provider \"anthropic\" not found in auth.json. Available providers: nvidia, opencode-go, commandcode, google, openrouter, mistral, groq, tokenrouter, commandcode-bg, commandcode-tr, ghostcli, opencode",
+          "finishedAt": "2026-11-29T16:49:58.900Z"
+        }
+      }
+    }
+  ],
+  "log": [
+    "[2026-11-29T16:49:56.769Z] === Z09/Z13/Z14 RUNTIME INTEGRATION TEST START ===",
+    "[2026-11-29T16:49:56.772Z] STATE_DIR: /tmp/semantic-sdd",
+    "[2026-11-29T16:49:56.772Z] REPO_ROOT: /home/gotcha/repos/worktrees/semantic-sdd-integration",
+    "[2026-11-29T16:49:56.773Z] TRANSPORT: deterministic",
+    "[2026-11-29T16:49:56.782Z] HEAD: 2757e4bc9ba345a963836a28f7af8973a7c52769",
+    "[2026-11-29T16:49:56.782Z] Z13_CHECK: Verifying F45/F46 admission enforcement wiring",
+    "[2026-11-29T16:49:56.782Z] Z13_PASS: All F45/F46 enforcement hooks verified",
+    "[2026-11-29T16:49:56.782Z] Z13_ADMISSION_STATE: ACTIVE at /tmp/semantic-sdd/active.execution",
+    "[2026-11-29T16:49:56.783Z] Z14_CHECK: Verifying supervisor lifecycle and state persistence",
+    "[2026-11-29T16:49:56.783Z] Z14_PASS: All supervisor state artifacts present",
+    "[2026-11-29T16:49:56.783Z] Z14_RECOVERY: status=true init=true idempotent=true",
+    "[2026-11-29T16:49:56.783Z] MCP_SERVER_START: Launching pi-mcp-server.mjs with deterministic transport",
+    "[2026-11-29T16:49:57.409Z] [MCP-STDERR] [leafi-mcp] [pi-backed] Starting stdio MCP server (model factory: PiModelFactory)",
+    "[2026-11-29T16:49:58.789Z] MCP_SERVER_READY: Server process running",
+    "[2026-11-29T16:49:58.799Z] MCP_INIT: OK — {\"name\":\"leafi\",\"version\":\"0.1.1\"}",
+    "[2026-11-29T16:49:58.811Z] MCP_TOOLS: 13 tools registered: get_flow_schema, get_example_flow, validate_flow, render_flow, list_providers, start_run, list_flows, get_flow, get_run, wait_run, get_run_events, cancel_run, list_runs",
+    "[2026-11-29T16:49:58.812Z] FLOW_START: continuous-remediation.json (2 nodes)",
+    "[2026-11-29T16:49:58.828Z] FLOW_RUN_STARTED: continuous-remediation.json runId=7e7ed362-0648-45ff-92cf-2fe130f2a103 delivery=wait",
+    "[2026-11-29T16:49:58.841Z] FLOW_COMPLETE: continuous-remediation.json status=unknown nodes=3",
+    "[2026-11-29T16:49:58.842Z] FLOW_START: final-independent-verification.json (2 nodes)",
+    "[2026-11-29T16:49:58.848Z] FLOW_RUN_STARTED: final-independent-verification.json runId=55ee5247-c405-45f5-9aa3-6bdc8144a198 delivery=wait",
+    "[2026-11-29T16:49:58.856Z] FLOW_COMPLETE: final-independent-verification.json status=unknown nodes=3",
+    "[2026-11-29T16:49:58.856Z] FLOW_START: impact-analysis.json (2 nodes)",
+    "[2026-11-29T16:49:58.862Z] FLOW_RUN_STARTED: impact-analysis.json runId=fffa91e8-0dea-4d5f-afa6-3ff74c24e820 delivery=wait",
+    "[2026-11-29T16:49:58.869Z] FLOW_COMPLETE: impact-analysis.json status=unknown nodes=3",
+    "[2026-11-29T16:49:58.869Z] FLOW_START: implementation-audit.json (2 nodes)",
+    "[2026-11-29T16:49:58.874Z] FLOW_RUN_STARTED: implementation-audit.json runId=2ed7bd16-fcd8-4981-aee8-14f47fdca014 delivery=wait",
+    "[2026-11-29T16:49:58.879Z] FLOW_COMPLETE: implementation-audit.json status=unknown nodes=3",
+    "[2026-11-29T16:49:58.880Z] FLOW_START: requirements-preservation.json (2 nodes)",
+    "[2026-11-29T16:49:58.886Z] FLOW_RUN_STARTED: requirements-preservation.json runId=38075b79-f854-48f3-9c01-2bf471d8e280 delivery=wait",
+    "[2026-11-29T16:49:58.890Z] FLOW_COMPLETE: requirements-preservation.json status=unknown nodes=3",
+    "[2026-11-29T16:49:58.890Z] FLOW_START: spec-author-audit-repair.json (3 nodes)",
+    "[2026-11-29T16:49:58.895Z] FLOW_RUN_STARTED: spec-author-audit-repair.json runId=a94c92ce-9530-4880-8fae-d7b15c537152 delivery=wait",
+    "[2026-11-29T16:49:58.903Z] FLOW_COMPLETE: spec-author-audit-repair.json status=unknown nodes=3",
+    "[2026-11-29T16:49:59.904Z] MCP_SERVER_STOPPED",
+    "[2026-11-29T16:49:59.904Z] ZERO_CONSUMPTION_CHECK: Verifying deterministic transport was used throughout",
+    "[2026-11-29T16:49:59.905Z] MECHANICAL_ZERO_CONSUMPTION_PROOF: VERIFIED",
+    "[2026-11-29T16:49:59.905Z] === SUMMARY ===",
+    "[2026-11-29T16:49:59.905Z] Z13 (F45/F46 Admission): PASS",
+    "[2026-11-29T16:49:59.905Z] Z14 (Supervisor Lifecycle): PASS",
+    "[2026-11-29T16:49:59.905Z] Zero Consumption: VERIFIED",
+    "[2026-11-29T16:49:59.905Z] Flow continuous-remediation.json: unknown (runId=7e7ed362-0648-45ff-92cf-2fe130f2a103)",
+    "[2026-11-29T16:49:59.905Z] Flow final-independent-verification.json: unknown (runId=55ee5247-c405-45f5-9aa3-6bdc8144a198)",
+    "[2026-11-29T16:49:59.905Z] Flow impact-analysis.json: unknown (runId=fffa91e8-0dea-4d5f-afa6-3ff74c24e820)",
+    "[2026-11-29T16:49:59.905Z] Flow implementation-audit.json: unknown (runId=2ed7bd16-fcd8-4981-aee8-14f47fdca014)",
+    "[2026-11-29T16:49:59.905Z] Flow requirements-preservation.json: unknown (runId=38075b79-f854-48f3-9c01-2bf471d8e280)",
+    "[2026-11-29T16:49:59.905Z] Flow spec-author-audit-repair.json: unknown (runId=a94c92ce-9530-4880-8fae-d7b15c537152)"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "todo_id": "R27-400",
+  "title": "Moderation report and action audit trail",
+  "status": "PASS",
+  "timestamp": "2026-10-20T01:40:00Z",
+  "defects_fixed": [
+    "F-R27-13: FlarumCommunityProvider.report and moderate were FLARUM_METHOD_PENDING stubs — replaced with real implementations calling Flarum message-flags and post moderation APIs, returning canonical CommunityEnvelope arrays with audit metadata (actorId, timestamp, reason)",
+    "F-R27-13: No moderation routes existed in community.js — added POST /reports and POST /moderate endpoints consuming provider envelopes with full audit trail fields"
+  ],
+  "contracts_verified": ["C-DATA-001", "C-PROV-001", "C-INT-237", "C-AUDIT-001"],
+  "test_file": "api/server/services/__tests__/r27-400.spec.js",
+  "test_results": {
+    "suites_passed": 1,
+    "suites_failed": 0,
+    "tests_passed": 8,
+    "tests_failed": 0,
+    "positive_cases": [
+      "FlarumCommunityProvider.report is implemented (not a stub)",
+      "FlarumCommunityProvider.moderate is implemented (not a stub)",
+      "routes expose POST /reports endpoint",
+      "routes expose POST /moderate endpoint",
+      "moderation route responses include audit metadata (actorId, timestamp)"
+    ],
+    "negative_cases": [
+      "rejects report that throws FLARUM_METHOD_PENDING",
+      "rejects moderate that throws FLARUM_METHOD_PENDING",
+      "rejects moderation routes missing audit metadata in responses"
+    ]
+  },
+  "files_changed": ["api/services/community/flarumProvider.js", "api/server/routes/community.js"]
+}

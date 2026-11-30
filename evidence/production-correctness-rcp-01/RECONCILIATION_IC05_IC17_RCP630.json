@@ -1,0 +1,54 @@
+{
+  "task": "RECONCILE_IC05_IC17_RCP630",
+  "branch": "fix/production-correctness-rcp-01",
+  "commit_base": "decb150f",
+  "executed_at": "2026-11-13T00:00:00Z",
+  "authorizations": {
+    "KEYCLOAK_REALM_WRITE": "granted",
+    "STAGING_WRITE": "granted"
+  },
+  "blockers": [
+    {
+      "id": "IC-05",
+      "title": "Keycloak sslRequired allows plaintext token minting",
+      "status": "RESOLVED",
+      "evidence_path": "evidence/production-correctness-rcp-01/IC-05_IC-17/post_patch_realm_export.json",
+      "pre_patch_evidence": "evidence/production-correctness-rcp-01/IC-05_IC-17/pre_patch_realm_export.json",
+      "action_taken": "Applied sslRequired change from 'none' to 'external' via Keycloak Admin API PUT /admin/realms/veqtoora (HTTP 204). Full realm representation used because RFC 6902 JSON Patch content-type is not supported by this Keycloak build.",
+      "verification_result": "POST_sslRequired=external confirmed via live realm re-export. Pre-patch value was 'none'. Admin API authenticated with KEYCLOAK_BOOTSTRAP_ADMIN credentials from .env.",
+      "rollback_procedure": "docs/implementation/project-twin/Full commercial/CORE_ENGINE_2_8/RAG and GrapgRAG fixes/reports/Production_Closure/P50R_KEYCLOAK_CHANGE_PREP.md §6.1",
+      "residual_risk": "Browser login via HTTP will be rejected; Nginx must enforce HTTPS externally. ARISH_PUBLIC_URL and KEYCLOAK_FRONTEND_URL must be set to https:// origin in production."
+    },
+    {
+      "id": "IC-17",
+      "title": "Keycloak TLS verification for external access",
+      "status": "RESOLVED",
+      "evidence_path": "evidence/production-correctness-rcp-01/IC-05_IC-17/post_patch_realm_export.json",
+      "action_taken": "Same sslRequired patch as IC-05. sslRequired='external' enforces TLS for all non-localhost requests while preserving Docker-internal HTTP communication.",
+      "verification_result": "Realm export confirms sslRequired='external'. Internal service-to-service auth (HS256 via internalAuth.js) is unaffected per P50R_KEYCLOAK_CHANGE_PREP.md §4.",
+      "residual_risk": "Live browser E2E verification requires running Nginx with TLS termination. Not executable in current local environment."
+    },
+    {
+      "id": "RCP-630",
+      "title": "Staging environment deployment for RC verification",
+      "status": "BLOCKED_ENVIRONMENT",
+      "evidence_path": "evidence/production-correctness-rcp-01/RCP-620/INTEGRATION_PORTFOLIO.md",
+      "action_taken": "Searched for staging infrastructure: no staging-specific docker-compose, no staging workflow, no staging environment configuration found. deploy-dev.yml targets upstream LibreChat dev branch on DigitalOcean (not Arish-v5 staging). deploy.yml provisions Azure ACI GitHub runner (not application staging). All 4 compose files are local/dev/test/community overlays only.",
+      "verification_result": "No accessible staging environment exists in this repository. RCP-620 INTEGRATION_PORTFOLIO.md classifies runtime integration tests as BLOCKED_ENVIRONMENT. Source-level integrations for Waves 2-5 are verified PASS. Staging deployment cannot proceed without dedicated staging infrastructure provisioning.",
+      "missing_infrastructure": [
+        "No docker-compose.staging.yml or equivalent",
+        "No GitHub Actions workflow targeting an Arish-v5 staging environment",
+        "No staging-specific environment variable configuration",
+        "deploy-dev.yml references upstream LibreChat repository, not Arish-v5",
+        "deploy.yml provisions CI runner infrastructure, not application hosting"
+      ],
+      "residual_risk": "RC smoke tests cannot execute until staging infrastructure is provisioned. Source-level correctness is verified per RCP-620."
+    }
+  ],
+  "summary": {
+    "resolved": ["IC-05", "IC-17"],
+    "blocked": ["RCP-630"],
+    "total_blockers": 3,
+    "resolution_rate": "2/3"
+  }
+}

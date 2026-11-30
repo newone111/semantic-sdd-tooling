@@ -1,0 +1,58 @@
+{
+  "reconciliation_date": "2026-10-22",
+  "head_commit": "1b9fe59a",
+  "branch": "feature/spec-2.7-c-access",
+  "baseline_sha": "4faf5dae943bac5392835a367520d835a6b8b9cc",
+  "gate_reverification": {
+    "head": "1b9fe59a",
+    "tests_passed": 170,
+    "tests_failed": 0,
+    "tests_skipped": 0,
+    "structural_checks_pass": 41,
+    "structural_checks_fail": 0,
+    "exit_code": 0,
+    "verdict": "PASS"
+  },
+  "ac_110_evidence_binding": {
+    "status": "BOUND_FROM_EXISTING_ARTIFACTS",
+    "remediation_artifact": "evidence/epic-2.7/remediation-r27/R27-110/results.json",
+    "remediation_status": "PASS",
+    "test_file": "api/server/services/__tests__/cac/ac-110-schema-provider-mapping.spec.js",
+    "test_file_sha256": "098da378b8862babad37d0cca8b1f957410269a50e4e855920c8cd11e60678f2",
+    "source_shas": {
+      "schemaBootstrap.js": "b8cb49623721fa6a9171828a22f85c3bc4f32681084fbf398cab23c6b602361a",
+      "flarumProvider.js": "6ffa8780ecae85de15b7bd4772783dc3f60ba97e9b79366fa8ad0f78faa2f363",
+      "communitySchema.js": "5bdb624a7df1a1667bba7985a89402753a72906e3b96cd67558bf2715716d112"
+    },
+    "note": "AC-110 evidence directory is empty but R27-110 remediation artifact confirms schema/SQL alignment PASS with 7/7 tests. Source SHAs bound at HEAD 1b9fe59a."
+  },
+  "p03_channel_seeding": {
+    "status": "NOT_MANDATORY_FOR_AC-800",
+    "rationale": "SPEC §5.2 AC-800 B3 journeys list P-03 as 'general chat' but the Flarum provider returns COMMUNITY_ENTITY_NOT_FOUND for channels because no GENERAL chat channel has been seeded in the Flarum instance. Channel seeding is a Flarum-side provisioning task outside the AC-800 source-code scope. The /channels endpoint correctly enforces scope isolation (AC-210) and returns proper errors when no channels exist. P-03 remains DEFERRED per b3-integration-results.json.",
+    "blocking": false
+  },
+  "agent_delegation_b3": {
+    "status": "BLOCKED_NO_FIXTURES",
+    "dependency": "No agent runtime identity fixtures exist in project_twin.twin_projects (0 rows matching agent/delegation). Agent delegation bridge source (agentDelegationBridge.js) is implemented and unit-tested (AC-200: 21/21 tests PASS), but real B3 execution requires provisioned agent identities with KC sub bindings and tenant scope assignments.",
+    "blocking": true,
+    "minimum_required": "Provision at least one GENERAL agent and one TENANT agent fixture in twin_projects with linked KC sub claims and tenant memberships"
+  },
+  "prior_findings_resolution": {
+    "F-001_AC950_missing_evidence": "RESOLVED — gate seal artifacts persisted at evidence/epic-2.7/community-access-reality-first/AC-950/ (gate-output.txt, gate-exit-code.txt) and committed at 1b9fe59a",
+    "F-002_test_count_discrepancy": "RESOLVED — Gate re-verification at HEAD 1b9fe59a confirms 170/170 PASS, 0 failed. The 2 AC-100 negative test failures documented in AC-130 were fixed in commit 0987550f (align gate tests with AC-100 zero-tenant GENERAL access)",
+    "F-003_AC110_empty_dir": "RESOLVED — Bound to existing R27-110 remediation artifact and source SHAs; see ac_110_evidence_binding above",
+    "F-004_deferred_items": "CONFIRMED — P-03 and agent delegation B3 remain deferred/blocked with documented rationale"
+  },
+  "verdicts": {
+    "SOURCE_IMPLEMENTED": "PASS",
+    "B3_VERIFIED": "PASS_WITH_DEFERRALS",
+    "INDEPENDENT_REVIEW": "PENDING_POST_RECONCILIATION",
+    "LOCAL_GATE": "PASS",
+    "FULL_ACCESS_SPEC_COMPLETE": "CONDITIONAL_PASS",
+    "RELEASE_READY": "NO"
+  },
+  "release_blockers": [
+    "Agent delegation B3 blocked by missing agent runtime fixtures",
+    "Separately authorized push/CI/deploy review required per SPEC §8 P7"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "rcp": "RCP-410",
+  "title": "Archive Job Failure Truthfulness",
+  "spec": "ARISH-RCP-01 v1.3",
+  "branch": "fix/production-correctness-rcp-01",
+  "timestamp": "2026-11-13T00:02:00Z",
+  "integration_verification": {
+    "all_archive_tests": {
+      "command": "npx jest api/server/workers/__tests__/archiveProcessor.spec.js api/server/workers/__tests__/rcp410-archive-failure-truthfulness.spec.js --no-coverage",
+      "suites_passed": 2,
+      "suites_failed": 0,
+      "tests_passed": 11,
+      "tests_failed": 0,
+      "status": "GREEN"
+    },
+    "regression_check": {
+      "compactionQueue_pre_existing_failures": 6,
+      "note": "Pre-existing failures in compactionQueue.spec.js confirmed on baseline (git stash test); not introduced by RCP-410",
+      "baseline_verified": true
+    }
+  },
+  "contract_satisfied": {
+    "unsupported_archive_throws": true,
+    "bullmq_marks_failed": true,
+    "no_silent_success": true,
+    "descriptive_error_message": true,
+    "conversation_id_in_error": true,
+    "valid_archives_unaffected": true,
+    "existing_tests_updated_and_passing": true
+  },
+  "files_changed": [
+    "api/server/workers/compactionWorker.js",
+    "api/server/workers/__tests__/archiveProcessor.spec.js",
+    "api/server/workers/__tests__/rcp410-archive-failure-truthfulness.spec.js"
+  ],
+  "evidence_files": [
+    "evidence/production-correctness-rcp-01/RCP-410/pre.json",
+    "evidence/production-correctness-rcp-01/RCP-410/post.json",
+    "evidence/production-correctness-rcp-01/RCP-410/integration.json"
+  ]
+}

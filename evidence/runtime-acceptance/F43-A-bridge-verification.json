@@ -1,0 +1,16 @@
+{
+  "obligation": "F43-A",
+  "verdict": "SATISFIED_BY_EXISTING_IMPLEMENTATION",
+  "implementation_file": "scripts/semantic-sdd/adapter/leafi-provider-bridge.cjs",
+  "pinned_digest": "ed8cb4fc3329a53e599e3cd0f4ac50a3f9d3e7774a58c3d0d0e03a57dde64ede",
+  "tested_sha": "328ce12c24d27bb7895ab673e2243f454d81d5c9",
+  "recorded_at": "2026-11-29T14:30:00Z",
+  "sub_requirements": {
+    "isolated_scope": "SATISFIED — activates only via SEMANTIC_SDD_LEAFI_PROVIDER env var; no top-level mutations without descriptor",
+    "integrity_verification": "SATISFIED — single-file CJS, SHA256 pinnable, no external npm dependencies",
+    "provider_binding": "SATISFIED — arbitrary OpenAI/Anthropic-compatible providers via slot rewriting",
+    "runtime_preload": "SATISFIED — NODE_OPTIONS --require entry point at lines 139-148",
+    "no_hardcoded_credentials": "SATISFIED — all secrets via env vars at runtime"
+  },
+  "note": "SPEC referenced @mariozechner/pi-leafi-bridge npm package which does not exist on public npm registry. Local leafi-provider-bridge.cjs (152 lines) IS the complete bridge implementation satisfying all F43-A requirements."
+}

@@ -1,0 +1,114 @@
+{
+  "task": "RCP-530",
+  "title": "NR Credential Containment — Exposure Assessment",
+  "branch": "fix/production-correctness-rcp-01",
+  "date": "2026-11-13",
+  "authorization": "SPEC v1.3 approved (READ-ONLY)",
+  "classification": "BLOCKED_AUTHORITY",
+  "blocking_reason": "SECRET_ROTATION authorization not granted; no credential rotation or history rewrite performed",
+  "summary": "New Relic license key is exposed as a literal value in tracked source, documentation, untracked runtime files, backup snapshots, and full git history. Safe env-var passthrough exists in docker-compose.yml and api/newrelic.js but does not mitigate the literal exposure in newrelic-infra.yml and .env.example.",
+  "credential_type": "New Relic EU Region License Key",
+  "env_var_names": ["NEW_RELIC_LICENSE_KEY", "NRIA_LICENSE_KEY"],
+  "exposure_inventory": {
+    "tracked_files_with_literal_values": [
+      {
+        "path": "newrelic-infra.yml",
+        "line": 1,
+        "pattern": "license_key: <literal>",
+        "risk": "CRITICAL",
+        "notes": "Active infrastructure agent config shipped to production hosts"
+      },
+      {
+        "path": ".env.example",
+        "line": 1034,
+        "pattern": "# NEW_RELIC_LICENSE_KEY=<literal>",
+        "risk": "HIGH",
+        "notes": "Commented literal in documentation template; visible to all contributors"
+      }
+    ],
+    "tracked_files_safe_references": [
+      {
+        "path": "docker-compose.yml",
+        "line": 120,
+        "pattern": "NEW_RELIC_LICENSE_KEY=${NEW_RELIC_LICENSE_KEY:-}",
+        "risk": "NONE",
+        "notes": "Env-var passthrough only; no literal value"
+      },
+      {
+        "path": "api/newrelic.js",
+        "lines": [6, 9, 10, 32, 37, 39],
+        "pattern": "process.env.NEW_RELIC_LICENSE_KEY",
+        "risk": "NONE",
+        "notes": "Code reads from environment variable only"
+      },
+      {
+        "path": "newrelic-infra.yml.example",
+        "risk": "NONE",
+        "notes": "Template with placeholder pattern only"
+      },
+      {
+        "path": "newrelic-logging.yml.example",
+        "risk": "NONE",
+        "notes": "Template with instructions only"
+      }
+    ],
+    "untracked_runtime_files_with_literals": [
+      {
+        "path": ".env",
+        "line": 940,
+        "risk": "MEDIUM",
+        "notes": "Gitignored; local dev/prod runtime"
+      },
+      {
+        "path": ".env.dev",
+        "line": 922,
+        "risk": "MEDIUM",
+        "notes": "Gitignored; dev environment"
+      },
+      {
+        "path": ".env.postw3.bak",
+        "risk": "HIGH",
+        "notes": "Not specifically gitignored; accidental commit risk"
+      },
+      {
+        "path": ".env.bak.1792968810",
+        "risk": "HIGH",
+        "notes": "Timestamped backup; not specifically gitignored"
+      }
+    ],
+    "backup_snapshots_with_literals": [
+      {
+        "path": "backups/migration-snapshot/newrelic-infra.yml",
+        "risk": "HIGH",
+        "notes": "Untracked backup of active config"
+      },
+      {
+        "path": "backups/migration-snapshot/.env",
+        "risk": "HIGH",
+        "notes": "Untracked backup of runtime env"
+      },
+      {
+        "path": "backups/migration-snapshot/docker-compose.yml",
+        "risk": "LOW",
+        "notes": "May contain literal; requires inspection"
+      }
+    ],
+    "git_history_exposure": {
+      "present_since": "Initial commit (c72d91bb)",
+      "scope": "All clones, forks, and mirrors derived from this repository",
+      "remediation_required": "git filter-repo history rewrite",
+      "notes": "Credential has been present since repository creation; cannot be removed without destructive history rewrite"
+    }
+  },
+  "security_controls_status": {
+    "gitleaks_config_exists": true,
+    "gitleaks_nr_rule_present": true,
+    "ci_integration": false,
+    "pre_commit_hook": false,
+    "gitleaks_binary_installed": false,
+    "verdict": "Configuration scaffolding exists but is inert; no automated prevention of future leaks"
+  },
+  "no_secret_values_disclosed": true,
+  "no_rotation_performed": true,
+  "no_history_rewrite_performed": true
+}

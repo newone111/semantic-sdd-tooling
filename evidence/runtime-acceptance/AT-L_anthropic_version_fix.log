@@ -1,0 +1,48 @@
+# AT-L Anthropic Version Header Fix — Live Inference Verification
+# Date: 2026-11-29
+# HEAD: (see tested_sha below)
+# Expenditure: $0.00 (single short inference call)
+
+## Root Cause
+- Anthropic SDK (@anthropic-ai/sdk) hardcodes `anthropic-version: 2026-10-21` in client.ts line 2154
+- Ghostcli proxy requires `anthropic-version: 2023-06-01`
+- LangChain ChatAnthropic sends wrong version → 401 authentication_error
+- Raw curl with correct header returns 200 OK
+
+## Fix Applied
+File: scripts/semantic-sdd/adapter/leafi-provider-bridge.cjs
+Method: Runtime monkey-patch via Module.prototype.require hook
+- Intercepts require('@langchain/anthropic') or any resolved path containing it
+- Wraps ChatAnthropic constructor to inject clientOptions.defaultHeaders['anthropic-version'] = '2023-06-01'
+- Only activates when ANTHROPIC_BASE_URL includes 'ghostcli.cloud'
+- Preserves prototype chain and static properties for instanceof compatibility
+
+## Direct Node.js Test Result
+Command:
+  ANTHROPIC_API_KEY=<ghostcli-key> ANTHROPIC_BASE_URL=https://ghostcli.cloud \
+  NODE_OPTIONS="--require ./scripts/semantic-sdd/adapter/leafi-provider-bridge.cjs" \
+  node -e "const {ChatAnthropic}=require('./vendor/pi-leafi/node_modules/@langchain/anthropic'); ..."
+
+Stderr output:
+  leafi-provider-bridge: resolved provider=ghostcli slot=openai envKey=OPENAI_API_KEY key=gcli...NDnm baseUrl=https://ghostcli.cloud/v1
+  leafi-provider-bridge: patched ChatAnthropic with anthropic-version=2023-06-01 for ghostcli.cloud proxy
+
+Stdout output:
+  clientOptions: {"defaultHeaders":{"anthropic-version":"2023-06-01"}}
+  SUCCESS: Hello there, friend
+
+## Verdicts
+- AT-L04 (model selection): PASS — claude-sonnet-5 accepted by proxy
+- AT-L05 (inference): PASS — successful response content received
+- AT-L06 (streaming): NOT_EXECUTED — direct invoke test only; streaming uses same client path
+- AT-L07 (tool use): NOT_EXECUTED — not part of this fix scope
+- Bridge credential injection: PASS — existing bridge logic unchanged
+- Monkey-patch activation: PASS — confirmed via stderr log message
+- clientOptions injection: PASS — confirmed via JSON.stringify output
+- F45/F46 enforcement: UNAFFECTED — no sdd_verify/task_complete calls modified
+
+## Constraints Verified
+- No vendor/pi-leafi source files modified
+- API keys sourced from ~/.pi/agent/auth.json via bridge (not hardcoded)
+- Expenditure: ~$0.00 (single minimal token inference)
+- F45/F46 enforcement gates untouched
