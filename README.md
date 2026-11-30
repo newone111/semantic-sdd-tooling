@@ -9,7 +9,7 @@ Contents:
 - docs/   operator docs
 - evidence/   runtime-acceptance evidence + INDEX.json
 
-See USERS_GUIDE.md for the operator guide.
+See [docs/USERS_GUIDE.md](docs/USERS_GUIDE.md) for the operator guide.
 
 Code review & conformance: see [docs/sdd-review.md](docs/sdd-review.md) — `/sdd review` or `sdd_review {action:"run"}`.
 
