@@ -4,9 +4,10 @@
  * SPEC: docs/planning/sdd-progress-dashboard/SPEC.md (A+B combined).
  * Reads ONLY persisted state files (ledger.json, events.jsonl, dispatch/,
  * active.execution). No agent calls, no tokens. Degrades gracefully.
+ * Task-level progress: shows WHICH tasks are in progress, not just counts.
  */
 
-import { watch, type FSWatcher, existsSync, readFileSync, readdirSync } from "node:fs";
+import { watch, type FSWatcher, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
@@ -19,10 +20,11 @@ interface Snapshot {
 	total: number;
 	counts: Record<string, number>;
 	remediation: Array<{ task: string; attempts: number; failing: string[] }>;
-	lastEvent: { kind: string; at: string } | null;
+	lastEvent: { kind: string; at: string; task?: string } | null;
 	elapsedMins: number | null;
 	active: { pid: number; startedAt: string } | null;
-	dispatch: { pending: number };
+	dispatch: { pending: string[] };
+	inProgress: string[];
 	stale: boolean;
 }
 
@@ -31,12 +33,21 @@ function readSnapshot(stateDir: string, prevStale: boolean): Snapshot | null {
 	if (!existsSync(runsDir)) return null;
 	let runs: string[];
 	try {
-		runs = readdirSync(runsDir).sort().reverse();
+		runs = readdirSync(runsDir);
 	} catch {
 		return null;
 	}
 	if (runs.length === 0) return null;
-	const runId = runs[0];
+	// Latest run by modification time (NOT lexicographic — 'test-*' would
+	// beat 'SPEC_*' alphabetically and hide the live run).
+	let runId = runs[0];
+	let latestM = 0;
+	for (const r of runs) {
+		try {
+			const m = statSync(join(runsDir, r)).mtimeMs;
+			if (m > latestM) { latestM = m; runId = r; }
+		} catch { /* skip */ }
+	}
 	const runDir = join(runsDir, runId);
 
 	const snap: Snapshot = {
@@ -47,7 +58,8 @@ function readSnapshot(stateDir: string, prevStale: boolean): Snapshot | null {
 		lastEvent: null,
 		elapsedMins: null,
 		active: null,
-		dispatch: { pending: 0 },
+		dispatch: { pending: [] },
+		inProgress: [],
 		stale: prevStale,
 	};
 
@@ -66,6 +78,11 @@ function readSnapshot(stateDir: string, prevStale: boolean): Snapshot | null {
 			}
 		}
 		snap.stale = false;
+		// In-progress = tasks actively being worked: REMEDIATION_REQUIRED plus
+		// UNVERIFIED tasks (ready work the supervisor would dispatch next).
+		snap.inProgress = Object.entries(ledger)
+			.filter(([, e]) => e.state === "UNVERIFIED" || e.state === "REMEDIATION_REQUIRED")
+			.map(([tid]) => tid);
 	} catch {
 		snap.stale = true;
 	}
@@ -73,9 +90,9 @@ function readSnapshot(stateDir: string, prevStale: boolean): Snapshot | null {
 	try {
 		const lines = readFileSync(join(runDir, "events.jsonl"), "utf8").trim().split("\n");
 		if (lines.length > 0 && lines[0] !== "") {
-			const last = JSON.parse(lines[lines.length - 1]) as { kind?: string; at?: string };
+			const last = JSON.parse(lines[lines.length - 1]) as { kind?: string; at?: string; task?: string };
 			if (last.kind) {
-				snap.lastEvent = { kind: last.kind, at: last.at ?? "" };
+				snap.lastEvent = { kind: last.kind, at: last.at ?? "", task: last.task };
 				if (last.at) {
 					snap.elapsedMins = Math.max(0, Math.floor((Date.now() - new Date(last.at).getTime()) / 60_000));
 				}
@@ -94,8 +111,8 @@ function readSnapshot(stateDir: string, prevStale: boolean): Snapshot | null {
 			for (const f of readdirSync(dp)) {
 				if (!f.endsWith(".json")) continue;
 				try {
-					const r = JSON.parse(readFileSync(join(dp, f), "utf8")) as { status?: string };
-					if (r.status === "pending") snap.dispatch.pending++;
+					const r = JSON.parse(readFileSync(join(dp, f), "utf8")) as { status?: string; task_id?: string };
+					if (r.status === "pending") snap.dispatch.pending.push(r.task_id ?? f.replace(/\.json$/, ""));
 				} catch { /* skip */ }
 			}
 		}
@@ -123,26 +140,31 @@ function renderWidget(s: Snapshot): string[] {
 	const blocked = s.counts["BLOCKED"] ?? 0;
 	lines.push(`DONE ${bar(done, s.total)}  ${done}/${s.total}${blocked ? `   BLOCKED ${blocked}` : ""}`);
 	if (s.remediation.length > 0) {
-		const r = s.remediation[0];
-		const crit = r.failing.length > 0 ? `, ${r.failing[0]}…` : "";
-		lines.push(`REMEDIATION ${s.remediation.length}: ${r.task} (attempt ${r.attempts}${crit})`);
+		for (const r of s.remediation.slice(0, 3)) {
+			const crit = r.failing.length > 0 ? `, ${r.failing[0]}…` : "";
+			lines.push(`⚠ REMEDIATION ${r.task} (attempt ${r.attempts}${crit})`);
+		}
+	}
+	if (s.inProgress.length > 0) {
+		lines.push(`▶ IN PROGRESS (${s.inProgress.length}): ${s.inProgress.slice(0, 6).join(", ")}${s.inProgress.length > 6 ? ", …" : ""}`);
 	}
 	const unverified = s.counts["UNVERIFIED"] ?? 0;
 	const parts = [];
 	if (unverified) parts.push(`UNVERIFIED ${unverified}`);
-	if (s.lastEvent) parts.push(`last: ${s.lastEvent.kind} (${s.elapsedMins ?? "?"}m ago)`);
+	if (s.lastEvent) parts.push(`last: ${s.lastEvent.kind}${s.lastEvent.task ? " " + s.lastEvent.task : ""} (${s.elapsedMins ?? "?"}m ago)`);
 	if (parts.length > 0) lines.push(parts.join(" · "));
-	if (s.dispatch.pending > 0) lines.push(`dispatch queue: ${s.dispatch.pending} pending`);
+	if (s.dispatch.pending.length > 0) lines.push(`⚙ dispatch queue (${s.dispatch.pending.length}): ${s.dispatch.pending.slice(0, 6).join(", ")}${s.dispatch.pending.length > 6 ? ", …" : ""}`);
 	if (s.stale) lines.push("(stale — state unreadable)");
 	return lines.slice(0, 8);
 }
 
 function renderStatus(s: Snapshot): string {
 	const done = s.counts["DONE"] ?? 0;
-	const rem = (s.counts["REMEDIATION_REQUIRED"] ?? 0) + s.dispatch.pending;
+	const rem = s.counts["REMEDIATION_REQUIRED"] ?? 0;
 	const idle = s.elapsedMins ?? 0;
 	const staleMark = s.stale ? " (stale)" : "";
-	return `SDD ${done}/${s.total} done · ${rem} REM · ${s.dispatch.pending} dispatch · idle ${idle}m${staleMark}`;
+	const working = s.remediation.map((r) => r.task).concat(s.inProgress).slice(0, 2).join(",");
+	return `SDD ${done}/${s.total} done · ${rem} REM · ${s.dispatch.pending.length} dispatch${working ? ` · ${working}` : ""} · idle ${idle}m${staleMark}`;
 }
 
 export default function semanticSddDashboard(pi: ExtensionAPI): void {

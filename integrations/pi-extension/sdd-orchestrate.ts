@@ -344,12 +344,20 @@ export default function semanticSddOrchestrate(pi: ExtensionAPI): void {
 				result.error = "NO_RUNS_DIR";
 				return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }] };
 			}
-			const runs = require("node:fs").readdirSync(runsDir).sort().reverse();
+			const runs = require("node:fs").readdirSync(runsDir);
 			if (runs.length === 0) {
 				result.error = "NO_RUNS";
 				return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }] };
 			}
-			const latestRun = runs[0];
+			// Latest run by mtime (not lexicographic order).
+			let latestRun = runs[0];
+			let lm = 0;
+			for (const r of runs) {
+				try {
+					const m = require("node:fs").statSync(join(runsDir, r)).mtimeMs;
+					if (m > lm) { lm = m; latestRun = r; }
+				} catch { /* skip */ }
+			}
 			result.runId = latestRun;
 
 			// Ledger → task states
