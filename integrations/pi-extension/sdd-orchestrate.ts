@@ -33,6 +33,7 @@ import { promisify } from "node:util";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import semanticSddDashboard from "./sdd-dashboard.ts";
+import semanticSddReview from "./sdd-review.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -69,6 +70,7 @@ function findExisting(specPath: string, name: string): string | null {
 
 export default function semanticSddOrchestrate(pi: ExtensionAPI): void {
 	semanticSddDashboard(pi);
+	semanticSddReview(pi);
 
 	// ── A01: automatic activation — no manual env sourcing ────────────────
 	pi.on("session_start", () => {
@@ -401,6 +403,18 @@ export default function semanticSddOrchestrate(pi: ExtensionAPI): void {
 			} else {
 				result.activeExecution = null;
 			}
+
+			// Last conformance review summary, if one exists (P0-review).
+			try {
+				const fp = join(stateDir, "evidence", "review", latestRun, "findings.json");
+				if (existsSync(fp)) {
+					const r = JSON.parse(readFileSync(fp, "utf8")) as { summary?: { findings_total?: number; findings_by_severity?: Record<string, number> } };
+					result.lastReview = {
+						total: r.summary?.findings_total ?? 0,
+						bySeverity: r.summary?.findings_by_severity ?? {},
+					};
+				}
+			} catch { /* optional field */ }
 
 			// Dispatch queue
 			if (existsSync(dispatchDir)) {
