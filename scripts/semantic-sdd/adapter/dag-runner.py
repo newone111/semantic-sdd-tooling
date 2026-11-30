@@ -31,6 +31,7 @@ import hashlib
 import json
 import os
 import subprocess
+import time
 import sys
 import tempfile
 from datetime import UTC, datetime
@@ -223,26 +224,58 @@ def evaluate_task(
 ) -> tuple[bool, list[dict]]:
     """Execute every registered criterion for a task. All must pass."""
     results: list[dict] = []
-    for check in task.get("checks", []):
-        criterion = check["id"]
-        if criterion not in manifest.get("gates", {}):
-            results.append({"criterion": criterion, "ok": False, "reason": "UNREGISTERED_CRITERION"})
-            continue
+    criteria = [c["id"] for c in task.get("checks", [])]
+    unregistered = [c for c in criteria if c not in manifest.get("gates", {})]
+    for c in unregistered:
+        results.append({"criterion": c, "ok": False, "reason": "UNREGISTERED_CRITERION"})
+    registered = [c for c in criteria if c in manifest.get("gates", {})]
+    if registered:
+        # Perf items 2+3: ONE gate-runner process executes the whole batch
+        # concurrently (persistent manifest load, ThreadPool workers), with
+        # identical GATE_PASS/GATE_FAIL semantics and evidence binding.
         code, output = run_cmd(
             [
-                "bash",
-                str(sdd_root / "adapter" / "gate-manifest.sh"),
-                "execute",
+                "python3",
+                str(sdd_root / "adapter" / "gate-runner.py"),
                 "--manifest",
                 str(manifest["__path__"]),
-                "--criterion",
-                criterion,
                 "--sha",
                 sha,
+                "--criteria",
+                ",".join(registered),
+                "--sdd-root",
+                str(sdd_root),
             ],
             env,
         )
-        results.append({"criterion": criterion, "ok": code == 0, "output": output.strip()[-600:]})
+        parsed = None
+        for line in output.splitlines():
+            if line.startswith("GATE_RUNNER_SUMMARY:"):
+                try:
+                    parsed = json.loads(line[len("GATE_RUNNER_SUMMARY:"):])
+                except json.JSONDecodeError:
+                    parsed = None
+        if parsed is not None:
+            results.extend(parsed["results"])
+        else:
+            # Fallback (AC-P3.4): runner unusable -> legacy per-criterion path.
+            for criterion in registered:
+                ccode, coutput = run_cmd(
+                    [
+                        "bash",
+                        str(sdd_root / "adapter" / "gate-manifest.sh"),
+                        "execute",
+                        "--manifest",
+                        str(manifest["__path__"]),
+                        "--criterion",
+                        criterion,
+                        "--sha",
+                        sha,
+                    ],
+                    env,
+                )
+                results.append({"criterion": criterion, "ok": ccode == 0, "output": coutput.strip()[-600:]})
+    results.sort(key=lambda r: r["criterion"])
     return all(r["ok"] for r in results), results
 
 
@@ -373,6 +406,8 @@ def main() -> int:
     parser.add_argument("--sdd-root", default=str(Path(__file__).resolve().parent.parent))
     parser.add_argument("--max-attempts", type=int, default=3)
     parser.add_argument("--max-iterations", type=int, default=200, help="Safety bound")
+    parser.add_argument("--poll-seconds", type=int, default=30, help="Stay-alive dispatch poll interval")
+    parser.add_argument("--max-idle-minutes", type=int, default=60, help="Stay-alive idle bound (0=unlimited)")
     args = parser.parse_args()
 
     state_root = Path(os.environ.get("SEMANTIC_SDD_STATE_DIR") or DEFAULT_STATE_ROOT)
@@ -460,13 +495,52 @@ def main() -> int:
                         pending.append(req.get("task_id") or df.stem)
             if pending:
                 state.event("waiting_for_worker", tasks=",".join(pending), count=len(pending))
-                print(f"  WAITING_FOR_WORKER  pending dispatches: {', '.join(pending)} - supervisor exits; resume after workers ack/done")
+                print(f"  WAITING_FOR_WORKER  pending dispatches: {', '.join(pending)} - stay-alive poll {args.poll_seconds}s")
             else:
                 blocked = sum(1 for e in state.ledger.values() if e.get("state") == BLOCKED)
                 remed = sum(1 for e in state.ledger.values() if e.get("state") == REMEDIATION)
                 state.event("supervisor_idle", blocked=blocked, remediation=remed)
-                print(f"  SUPERVISOR_IDLE  no eligible tasks (blocked={blocked}, remediation={remed})")
-            break
+                print(f"  SUPERVISOR_IDLE  no eligible tasks (blocked={blocked}, remediation={remed}) - stay-alive poll {args.poll_seconds}s")
+            # Perf item 4: stay-alive. Poll instead of exiting so a worker
+            # marking a dispatch done (or writing a verification record) is
+            # picked up within one poll interval, with NO manual resume.
+            idle_started = time.time()
+            while True:
+                time.sleep(args.poll_seconds)
+                if iterations >= args.max_iterations:
+                    print(f"SAFETY_BOUND: exceeded {args.max_iterations} iterations while idle", file=sys.stderr)
+                    state.event("safety_bound", iterations=iterations)
+                    return 1
+                # Re-check the same re-entry conditions as the main loop.
+                wake = False
+                if dispatch_dir.is_dir():
+                    for df in dispatch_dir.glob("*.json"):
+                        try:
+                            req = _json.loads(df.read_text())
+                        except Exception:
+                            continue
+                        tid = req.get("task_id")
+                        if req.get("status") == "completed" and state.ledger.get(tid, {}).get("state") == REMEDIATION:
+                            wake = True
+                        if req.get("status") == "ack":
+                            state.event("worker_ack", task=tid)
+                for tid, entry in list(state.ledger.items()):
+                    if entry.get("state") == BLOCKED and str(entry.get("block_reason", "")).startswith("PRE_TRANSITION_GUARD"):
+                        if has_valid_verification(tid, state_root)[0]:
+                            wake = True
+                if wake:
+                    state.event("idle_wake", after_seconds=int(time.time() - idle_started))
+                    print("  IDLE_WAKE  dispatch/verification change detected - resuming loop")
+                    break
+                if args.max_idle_minutes > 0 and (time.time() - idle_started) >= args.max_idle_minutes * 60:
+                    state.event("worker_timeout", after_seconds=int(time.time() - idle_started))
+                    print("  WORKER_TIMEOUT  no worker pickup within max-idle-minutes - exiting cleanly")
+                    counts = {st: sum(1 for e in state.ledger.values() if e.get("state") == st) for st in {e.get("state") for e in state.ledger.values()}}
+                    state.event("run_end", counts=counts, iterations=iterations)
+                    print(f"SDD_RUN_SUMMARY: " + " ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+                    print("SDD_RUN_RESULT: NON_PASS (worker timeout - unfinished tasks remain)")
+                    return 1
+            continue
 
         for task in ready:
             tid = task["id"]
