@@ -444,6 +444,28 @@ def main() -> int:
 
         ready = eligible(tasks, state.ledger)
         if not ready:
+            # Visibility: when the supervisor stops because nothing is
+            # eligible, say WHY on the event stream so the dashboard and
+            # the operator see the wait reason instead of a silent stall
+            # (blind-execution defect: pending worker dispatches looked
+            # like a hung run with no updates).
+            pending = []
+            if dispatch_dir.is_dir():
+                for df in dispatch_dir.glob("*.json"):
+                    try:
+                        req = _json.loads(df.read_text())
+                    except Exception:
+                        continue
+                    if req.get("status") == "pending":
+                        pending.append(req.get("task_id") or df.stem)
+            if pending:
+                state.event("waiting_for_worker", tasks=",".join(pending), count=len(pending))
+                print(f"  WAITING_FOR_WORKER  pending dispatches: {', '.join(pending)} - supervisor exits; resume after workers ack/done")
+            else:
+                blocked = sum(1 for e in state.ledger.values() if e.get("state") == BLOCKED)
+                remed = sum(1 for e in state.ledger.values() if e.get("state") == REMEDIATION)
+                state.event("supervisor_idle", blocked=blocked, remediation=remed)
+                print(f"  SUPERVISOR_IDLE  no eligible tasks (blocked={blocked}, remediation={remed})")
             break
 
         for task in ready:
