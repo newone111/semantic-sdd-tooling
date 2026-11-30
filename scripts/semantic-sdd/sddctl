@@ -274,7 +274,22 @@ JSONEOF
       --sha "$KV_SHA" \
       --sdd-root "$SCRIPT_DIR" \
       ${KV_MAXATTEMPTS:+--max-attempts "$KV_MAXATTEMPTS"}
-    return $?
+    local rc=$?
+    # Supervisor exited: clear the run indicator so a dead PID never reads
+    # as an active execution (stale-progress defect).
+    if [ -f "$STATE_DIR/active.execution" ]; then
+      python3 - "$STATE_DIR/active.execution" "$KV_RUNID" <<'CLEANUP'
+import json, sys, os
+p, run_id = sys.argv[1], sys.argv[2]
+try:
+    d = json.load(open(p))
+    if d.get('runId') == run_id:
+        os.remove(p)
+except Exception:
+    pass
+CLEANUP
+    fi
+    return $rc
   fi
 
   [ -n "$KV_MANIFEST" ] && [ -n "$KV_CRITERION" ] && [ -n "$KV_SHA" ] && [ -n "$KV_TASK" ] && [ -n "$KV_RUNID" ] \
