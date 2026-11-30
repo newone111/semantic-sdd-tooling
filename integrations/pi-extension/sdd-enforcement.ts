@@ -47,7 +47,16 @@ import {
 const execFileAsync = promisify(execFile);
 const HERE = dirname(fileURLToPath(import.meta.url));
 
-const STATE_DIR = process.env.SEMANTIC_SDD_STATE_DIR ?? "/tmp/semantic-sdd";
+// P0 fix: resolve the state dir LAZILY. This module loads before the
+// orchestrator's session_start exports SEMANTIC_SDD_STATE_DIR, so a const
+// capture here froze the /tmp default and sdd_verify wrote verification
+// records to the wrong state dir — the F45 guard never saw them
+// (3rd stuck-run class). Same class of bug as the dashboard
+// activation-order defect; eliminated by resolving env at call time.
+function getStateDir(): string {
+	return process.env.SEMANTIC_SDD_STATE_DIR ?? "/tmp/semantic-sdd";
+}
+const STATE_DIR = getStateDir();
 const SDD_ROOT =
 	process.env.SEMANTIC_SDD_ROOT ??
 	join(HERE, "..", "..", "scripts", "semantic-sdd");
