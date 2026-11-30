@@ -228,6 +228,19 @@ if failing:
         print(f'  {tid}: attempt={att} failing=[{crits}]')
 " "$ledger" "$events" "$STATE_DIR/dispatch" "$STATE_DIR/active.execution"
 
+  # P0-review: last conformance review summary, if one exists.
+  local review_dir="$STATE_DIR/evidence/review/$latest_run"
+  if [ -f "$review_dir/findings.json" ]; then
+    python3 -c "
+import json, sys
+r = json.load(open(sys.argv[1]))
+sev = r['summary'].get('findings_by_severity', {})
+print('review: %d findings (%s) — evidence/review/%s/REVIEW.md' % (
+    r['summary'].get('findings_total', 0),
+    ', '.join('%s=%d' % (k, v) for k, v in sorted(sev.items())) or 'none',
+    sys.argv[2]))
+" "$review_dir/findings.json" "$latest_run"
+  fi
   echo "evidence files: $(ls -1 "$STATE_DIR/evidence" 2>/dev/null | wc -l)"
 }
 

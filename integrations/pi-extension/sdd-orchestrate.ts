@@ -404,6 +404,18 @@ export default function semanticSddOrchestrate(pi: ExtensionAPI): void {
 				result.activeExecution = null;
 			}
 
+			// Last conformance review summary, if one exists (P0-review).
+			try {
+				const fp = join(stateDir, "evidence", "review", latestRun, "findings.json");
+				if (existsSync(fp)) {
+					const r = JSON.parse(readFileSync(fp, "utf8")) as { summary?: { findings_total?: number; findings_by_severity?: Record<string, number> } };
+					result.lastReview = {
+						total: r.summary?.findings_total ?? 0,
+						bySeverity: r.summary?.findings_by_severity ?? {},
+					};
+				}
+			} catch { /* optional field */ }
+
 			// Dispatch queue
 			if (existsSync(dispatchDir)) {
 				try {
