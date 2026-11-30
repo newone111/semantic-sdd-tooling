@@ -169,11 +169,17 @@ export default function semanticSddDashboard(pi: ExtensionAPI): void {
 	pi.on("session_start", async (_event, ctx) => {
 		teardown();
 		if (!ctx.hasUI) return; // AC4: inert in print/JSON mode
-		const stateDir = process.env.SEMANTIC_SDD_STATE_DIR;
-		if (!stateDir) return; // non-SDD project: dormant
+
+		// NOTE: this handler may run BEFORE the orchestrator's session_start
+		// exports SEMANTIC_SDD_STATE_DIR (handler order = registration order,
+		// and the dashboard factory is called first). Resolve the state dir
+		// lazily on every refresh instead of capturing it here.
+		const getStateDir = () => process.env.SEMANTIC_SDD_STATE_DIR;
 
 		const refresh = () => {
 			try {
+				const stateDir = getStateDir();
+				if (!stateDir) return; // not activated yet; 30s poll re-checks
 				const snap = readSnapshot(stateDir, lastStale);
 				lastStale = snap?.stale ?? false;
 				if (!snap) {
@@ -190,19 +196,20 @@ export default function semanticSddDashboard(pi: ExtensionAPI): void {
 					try {
 						watchers.push(watch(runDir, { persistent: false }, () => scheduleRefresh(refresh)));
 					} catch { /* poll fallback covers it */ }
+					// Arm the state-dir + dispatch watchers on first activation.
+					if (watchers.length <= 1) {
+						try {
+							watchers.push(watch(stateDir, { persistent: false }, (_e, f) => {
+								if (!f || f === "active.execution" || f === "dispatch") scheduleRefresh(refresh);
+							}));
+						} catch { /* poll fallback */ }
+						try {
+							watchers.push(watch(join(stateDir, "dispatch"), { persistent: false }, () => scheduleRefresh(refresh)));
+						} catch { /* dir may not exist yet */ }
+					}
 				}
 			} catch { /* rendering never throws (AC6) */ }
 		};
-
-		// Watch state dir + dispatch dir; run dir re-armed on run change.
-		try {
-			watchers.push(watch(stateDir, { persistent: false }, (_e, f) => {
-				if (!f || f === "active.execution" || f === "dispatch") scheduleRefresh(refresh);
-			}));
-		} catch { /* poll fallback */ }
-		try {
-			watchers.push(watch(join(stateDir, "dispatch"), { persistent: false }, () => scheduleRefresh(refresh)));
-		} catch { /* dir may not exist yet */ }
 
 		// 30s poll fallback + elapsed-time ticking.
 		pollTimer = setInterval(refresh, POLL_MS);
