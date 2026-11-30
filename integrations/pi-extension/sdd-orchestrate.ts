@@ -32,6 +32,7 @@ import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+import semanticSddDashboard from "./sdd-dashboard.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -67,6 +68,8 @@ function findExisting(specPath: string, name: string): string | null {
 }
 
 export default function semanticSddOrchestrate(pi: ExtensionAPI): void {
+	semanticSddDashboard(pi);
+
 	// ── A01: automatic activation — no manual env sourcing ────────────────
 	pi.on("session_start", () => {
 		const projectRoot = process.cwd();
