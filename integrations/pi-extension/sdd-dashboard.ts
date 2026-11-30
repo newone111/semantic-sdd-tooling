@@ -135,6 +135,7 @@ function renderWidget(s: Snapshot): string[] {
 	const lines: string[] = [];
 	const shortRun = s.runId.replace(/^sdd-/, "");
 	if (s.active) lines.push(`SDD ${shortRun} · pid ${s.active.pid} · started ${minutesSince(s.active.startedAt)}m ago`);
+	else if (s.lastEvent && s.lastEvent.kind === "waiting_for_worker") lines.push(`SDD ${shortRun} · WAITING FOR WORKER: ${s.lastEvent.task ?? "pending dispatches"}`);
 	else lines.push(`SDD ${shortRun} · supervisor idle`);
 	const done = s.counts["DONE"] ?? 0;
 	const blocked = s.counts["BLOCKED"] ?? 0;
