@@ -12,3 +12,10 @@ Contents:
 See USERS_GUIDE.md for the operator guide.
 
 Code review & conformance: see [docs/sdd-review.md](docs/sdd-review.md) — `/sdd review` or `sdd_review {action:"run"}`.
+
+## Leafi vendor dependency
+
+`sddctl doctor` requires a Leafi checkout at `vendor/pi-leafi` (resolved via
+`SEMANTIC_SDD_LEAFI_ROOT`). Restore it by copying a pi-leafi checkout to
+`vendor/pi-leafi` (see docs/semantic-sdd-tooling/INSTALLATION.md); vendor
+installations are gitignored and never committed.
