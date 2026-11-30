@@ -413,6 +413,18 @@ def main() -> int:
             state.event("safety_bound", iterations=iterations)
             return 1
 
+        # F45 re-entry: a task BLOCKED solely by the pre-transition guard
+        # (NO_VERIFICATION_RECORD) returns to UNVERIFIED once a valid
+        # verification record exists — the guard blocked it because the record
+        # did not exist YET, not because the work failed.
+        for tid, entry in list(state.ledger.items()):
+            if entry.get("state") == BLOCKED and str(entry.get("block_reason", "")).startswith("PRE_TRANSITION_GUARD"):
+                ok_reason = has_valid_verification(tid, state_root)
+                if ok_reason[0]:
+                    state.set_state(tid, UNVERIFIED)
+                    state.event("guard_cleared", task=tid, reason="verification_record_now_valid")
+                    print(f"  GUARD_CLEARED {tid}  verification record now valid — re-verification scheduled")
+
         # P0 §3 re-entry: a REMEDIATION_REQUIRED task whose dispatch request
         # was marked completed by the worker returns to UNVERIFIED so the
         # supervisor re-verifies the corrected source (GREEN path).
