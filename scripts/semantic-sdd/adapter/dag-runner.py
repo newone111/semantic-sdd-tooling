@@ -86,6 +86,18 @@ def write_dispatch_request(
     """
     dispatch_dir = state_root / "dispatch"
     dispatch_dir.mkdir(parents=True, exist_ok=True)
+    # Cross-run isolation: mark pending dispatches of OTHER runs as superseded
+    # so a new run never acts on (or is confused by) stale task references.
+    for df in dispatch_dir.glob("*.json"):
+        try:
+            req = json.loads(df.read_text())
+        except Exception:
+            continue
+        if req.get("status") == "pending" and req.get("run_id") not in (None, args.run_id):
+            req["status"] = "superseded"
+            req["superseded_by"] = args.run_id
+            df.write_text(json.dumps(req, indent=2))
+            print(f"  DISPATCH_SUPERSEDED  {df.stem}  (from {req.get('run_id')})")
     req = {
         "task_id": task_id,
         "run_id": run_id,

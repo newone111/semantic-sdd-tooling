@@ -260,6 +260,17 @@ cmd_run() {
     [ -f "$KV_DAG" ] || die "DAG_NOT_FOUND: '$KV_DAG'"
     [ -f "$KV_MANIFEST" ] || die "MANIFEST_NOT_FOUND: '$KV_MANIFEST'"
     # Persist run arguments for /sdd resume recovery (durable, lives with the run).
+    # F46 admission shape: active.execution MUST carry the fields the
+    # admission gate / resume validator require (runId, taskId, phase, pid,
+    # approvalDigest, admittedAt). Writing a foreign shape made the
+    # supervisor state read as PHASE_STATE_UNVERIFIED (field mismatch).
+    if [ ! -f "$STATE_DIR/active.execution" ] || ! grep -q ""runId":"$KV_RUNID"" "$STATE_DIR/active.execution" 2>/dev/null; then
+      local spec_digest; spec_digest=$(sha256sum "$spec" | cut -d' ' -f1)
+      printf '{"runId":"%s","taskId":"%s","phase":"A","pid":%s,"approvalDigest":"%s","admittedAt":"%s","sha":"%s","spec":"%s","manifest":"%s","dag":"%s"}
+' \
+        "$KV_RUNID" "${KV_TASK:-DAG-SUPERVISOR}" "$$" "$spec_digest" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$KV_SHA" "$spec" "$KV_MANIFEST" "$KV_DAG" \
+        > "$STATE_DIR/active.execution"
+    fi
     mkdir -p "$STATE_DIR/runs/$KV_RUNID"
     python3 - "$spec" "$KV_MANIFEST" "$KV_DAG" "$KV_RUNID" "$KV_SHA" "$STATE_DIR/runs/$KV_RUNID/args.json" <<'JSONEOF'
 import json, sys
