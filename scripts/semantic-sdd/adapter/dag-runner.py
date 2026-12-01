@@ -31,6 +31,7 @@ import hashlib
 import json
 import os
 import subprocess
+import signal
 import time
 import sys
 import tempfile
@@ -437,6 +438,26 @@ def main() -> int:
     state = RunState(run_dir)
     env = dict(os.environ)
 
+    # Supervisor lease (stale-supervisor prevention): exactly ONE live
+    # supervisor per state dir. If a previous supervisor (possibly a
+    # stay-alive poller of an OLDER run) is still alive, terminate it and
+    # record supersession - otherwise it keeps acting on old task IDs and
+    # races the new run (the v5-stale-tasks defect).
+    lease_path = state_root / "supervisor.lease"
+    old = None
+    try:
+        old = json.loads(lease_path.read_text())
+    except Exception:
+        old = None
+    if old and old.get("pid") and old.get("runId") != args.run_id:
+        try:
+            os.kill(int(old["pid"]), 0)
+            os.kill(int(old["pid"]), signal.SIGTERM)
+            print(f"  SUPERVISOR_SUPERSEDED  terminated pid={old['pid']} run={old['runId']} (stale, superseded by {args.run_id})")
+        except (ProcessLookupError, PermissionError, ValueError):
+            pass
+    lease_path.write_text(json.dumps({"runId": args.run_id, "pid": os.getpid(), "startedAt": now()}))
+
     print(f"SDD_RUN: runId={args.run_id} sha={args.sha} tasks={len(tasks)}")
     state.event("run_start", run_id=args.run_id, sha=args.sha, spec_sha256=hashlib.sha256(spec.read_bytes()).hexdigest())
 
@@ -532,6 +553,19 @@ def main() -> int:
                     state.event("idle_wake", after_seconds=int(time.time() - idle_started))
                     print("  IDLE_WAKE  dispatch/verification change detected - resuming loop")
                     break
+                # Self-terminate if a NEWER run superseded this supervisor:
+                # acting on old task IDs while a new run owns the state dir
+                # is the stale-v5-tasks defect.
+                try:
+                    lease = json.loads(lease_path.read_text())
+                    if lease.get("runId") != args.run_id:
+                        state.event("supervisor_superseded", by_run=lease.get("runId"))
+                        print(f"  SUPERVISOR_SUPERSEDED  lease now held by {lease.get('runId')} - exiting")
+                        counts = {st: sum(1 for e in state.ledger.values() if e.get("state") == st) for st in {e.get("state") for e in state.ledger.values()}}
+                        state.event("run_end", counts=counts, iterations=iterations)
+                        return 0
+                except Exception:
+                    pass
                 if args.max_idle_minutes > 0 and (time.time() - idle_started) >= args.max_idle_minutes * 60:
                     state.event("worker_timeout", after_seconds=int(time.time() - idle_started))
                     print("  WORKER_TIMEOUT  no worker pickup within max-idle-minutes - exiting cleanly")
